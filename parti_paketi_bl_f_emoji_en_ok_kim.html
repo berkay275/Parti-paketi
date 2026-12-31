@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Parti Paketi — 🎭 Blöf • 😜 Emoji • 👉 En Çok Kim?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, #0b0f1e 48%, #070a13 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .glow-blof { box-shadow: 0 0 28px rgba(245, 158, 11, 0.3); }
+    .glow-emoji { box-shadow: 0 0 28px rgba(16, 185, 129, 0.3); }
+    .glow-encokkim { box-shadow: 0 0 28px rgba(236, 72, 153, 0.32); }
+
+    .btn-game {
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+    .btn-game:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @keyframes timeoutFlash {
+      0%, 100% {
+        background-color: rgba(220, 38, 38, 0.95);
+        box-shadow: 0 0 24px rgba(239, 68, 68, 0.85);
+        transform: scale(1);
+      }
+      50% {
+        background-color: rgba(245, 158, 11, 0.95);
+        box-shadow: 0 0 32px rgba(245, 158, 11, 0.95);
+        transform: scale(1.04);
+      }
+    }
+    .timeout-alert {
+      animation: timeoutFlash 0.85s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes emojiFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .emoji-float {
+      animation: emojiFloat 2.4s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.45); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
+
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[75] hidden"></canvas>
+  <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- TOP HEADER                                                -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 glass border-b border-white/10 px-3 sm:px-6 py-2.5">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 via-pink-500 to-emerald-500 flex items-center justify-center shadow-lg text-lg font-black">
+            🎉
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-base sm:text-xl tracking-tight leading-none text-white">
+              PARTİ PAKETİ <span class="text-xs font-semibold text-slate-400 hidden sm:inline">3'Ü 1 ARADA</span>
+            </h1>
+            <p class="text-[11px] text-slate-400 leading-tight mt-0.5">🎭 Blöf • 😜 Emoji • 👉 En Çok Kim?</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div id="headerRoomBadge" class="hidden items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+            <span class="text-slate-400 hidden sm:inline">ODA:</span>
+            <span id="headerRoomCode" class="font-mono text-amber-400 tracking-widest text-sm">----</span>
+            <button onclick="copyInviteLink()" class="ml-1 text-slate-200 hover:text-white bg-slate-700 hover:bg-slate-600 rounded-lg px-2 py-0.5 text-[11px]">🔗 Kopyala</button>
+          </div>
+
+          <button id="soundToggleBtn" onclick="toggleSound()" title="Ses Efektleri" class="btn-game p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-200 hover:bg-slate-700 text-sm font-semibold">
+            🔊
+          </button>
+
+          <button onclick="openSettingsModal()" class="btn-game px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-100 hover:bg-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+            <span>⚙️</span>
+            <span class="hidden sm:inline">Ayarlar</span>
+          </button>
+
+          <button id="leaveBtn" onclick="confirmLeaveToHome()" class="hidden btn-game px-2.5 sm:px-3 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 hover:bg-rose-900/80 text-xs sm:text-sm font-semibold">
+            🚪 Çık
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: ANA MENÜ (3 OYUN + ONLINE & TEK EKRAN)            -->
+    <!-- ========================================================= -->
+    <main id="viewLanding" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="w-full max-w-5xl space-y-6">
+
+        <div class="text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-semibold text-fuchsia-300 mb-3">
+            <span>✨</span> Tek Oda • 3 Efsane Parti Oyunu • 🤖 AI İçerik Üretici
+          </div>
+          <h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-400 to-emerald-300">
+            HANGİ OYUNLA BAŞLIYORUZ?
+          </h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-2 max-w-xl mx-auto">
+            Önce oynamak istediğin oyunu seç, ardından <strong>🌐 Online</strong> veya <strong>📱 Tek Ekran</strong> moduna gir. Lobi içinde istediğin zaman diğer oyunlara tek tıkla geçebilirsin!
+          </p>
+        </div>
+
+        <!-- 3 Game Selector Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button type="button" id="landingCard_blof" onclick="selectLandingGame('blof')" class="text-left glass rounded-3xl p-5 border-2 border-amber-400 glow-blof transition hover:scale-[1.01] focus:outline-none">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">🎭</div>
+              <span id="landingBadge_blof" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500 text-slate-950">SEÇİLİ</span>
+            </div>
+            <h3 class="font-display text-xl font-black text-amber-300 mb-1">BLÖF</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Garip gerçek sorulara inandırıcı sahte cevaplar uydur! Hem gerçeği bul hem arkadaşlarını kendi blöfüne düşürüp puanları topla.
+            </p>
+          </button>
+
+          <button type="button" id="landingCard_emoji" onclick="selectLandingGame('emoji')" class="text-left glass rounded-3xl p-5 border-2 border-white/10 hover:border-emerald-400/60 transition hover:scale-[1.01] focus:outline-none">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl">😜</div>
+              <span id="landingBadge_emoji" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-500 text-slate-950">SEÇİLİ</span>
+            </div>
+            <h3 class="font-display text-xl font-black text-emerald-300 mb-1">EMOJİ</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Emojilerle anlatılan filmleri, şarkıları, atasözlerini ve şehirleri herkesten hızlı çöz! Harf ipucu ve hız bonusuyla zirveye çık.
+            </p>
+          </button>
+
+          <button type="button" id="landingCard_encokkim" onclick="selectLandingGame('encokkim')" class="text-left glass rounded-3xl p-5 border-2 border-white/10 hover:border-pink-400/60 transition hover:scale-[1.01] focus:outline-none">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-2xl">👉</div>
+              <span id="landingBadge_encokkim" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black bg-pink-500 text-slate-950">SEÇİLİ</span>
+            </div>
+            <h3 class="font-display text-xl font-black text-pink-300 mb-1">EN ÇOK KİM?</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Kaotik ve komik sorularda grubun en suçlu ismini oyla! Canlı yüzdelik ifşa barları ve 3-2-1 parmakla göster moduyla kahkaha garantili.
+            </p>
+          </button>
+        </div>
+
+        <!-- Mode Entry Panels -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Online Mode -->
+          <div class="glass rounded-3xl p-5 sm:p-6 border border-indigo-500/30 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="text-2xl">🌐</span>
+                <h3 class="font-display text-xl font-bold text-white">Online (Çoklu Oda)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mb-4">Herkes kendi telefonundan gizlice yazar, tahmin eder ve oylar. 4 haneli kodla anında katıl.</p>
+
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Oyuncu Adın</label>
+              <input id="onlinePlayerNameInput" type="text" maxlength="20" placeholder="Örn: Berkay, Elif..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm font-semibold focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div class="space-y-2.5">
+              <button onclick="createOnlineRoom()" class="btn-game w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25">
+                🚀 Yeni Online Oda Kur
+              </button>
+              <div class="flex gap-2">
+                <input id="joinRoomCodeInput" type="text" maxlength="4" placeholder="4 Haneli Kod" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 uppercase font-mono tracking-widest text-sm focus:outline-none focus:border-indigo-500" />
+                <button onclick="joinOnlineRoom()" class="btn-game px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">
+                  Odaya Gir
+                </button>
+              </div>
+              <p id="serverStatusNote" class="text-[11px] text-slate-400 text-center"></p>
+            </div>
+          </div>
+
+          <!-- Tek Ekran Mode -->
+          <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-500/30 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <span class="text-2xl">📱</span>
+                <h3 class="font-display text-xl font-bold text-white">Tek Ekran (Pass & Play)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mb-4">Tek telefon veya bilgisayar başında tüm ekip oynayın. Blöf ve gizli oylamalarda ekranı devretme koruması, En Çok Kim?'de ise 3-2-1 hızlı parti modu hazır!</p>
+              <ul class="space-y-1.5 text-xs text-slate-300">
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✔</span> Tek lobide 3 oyun arası anında geçiş</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✔</span> Gizli ekran korumalı telefon devri</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✔</span> İnternet olmasa da tüm 3 oyun tam çalışır</li>
+              </ul>
+            </div>
+
+            <button onclick="startLocalLobby()" class="btn-game w-full py-3.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white font-extrabold text-sm shadow-lg shadow-fuchsia-600/25">
+              🎮 Tek Ekran Lobisini Aç
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: ORTAK KURULUM LOBİSİ                              -->
+    <!-- ========================================================= -->
+    <main id="viewLobby" class="hidden flex-1 p-3 sm:p-6">
+      <div class="max-w-5xl mx-auto space-y-5">
+
+        <!-- Lobby Header & Game Switcher -->
+        <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="lobbyModeBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">🌐 ONLINE LOBİ</span>
+                <span id="lobbyDeckBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300 border border-slate-700">📚 Varsayılan Paket</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-2">Parti Lobisi</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Oynamak istediğin oyunu seç, ayarları düzenle ve hemen başlat!</p>
+            </div>
+
+            <div id="lobbyOnlineShareBox" class="hidden items-center gap-2.5 bg-slate-900/90 border border-slate-700 p-3 rounded-2xl">
+              <div class="px-2">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">ODA KODU</div>
+                <div id="lobbyRoomCodeDisplay" class="font-mono text-2xl font-black text-amber-400 tracking-widest">----</div>
+              </div>
+              <button onclick="copyInviteLink()" class="btn-game px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-xs sm:text-sm">
+                🔗 Davet Linki
+              </button>
+            </div>
+          </div>
+
+          <!-- Switch between the 3 games right inside the lobby! -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-2 border-t border-white/10">
+            <button onclick="switchLobbyGame('blof')" id="lobbyGameBtn_blof" class="btn-game py-3 px-2 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1.5">
+              <span>🎭</span> <span>BLÖF</span>
+            </button>
+            <button onclick="switchLobbyGame('emoji')" id="lobbyGameBtn_emoji" class="btn-game py-3 px-2 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1.5">
+              <span>😜</span> <span>EMOJİ</span>
+            </button>
+            <button onclick="switchLobbyGame('encokkim')" id="lobbyGameBtn_encokkim" class="btn-game py-3 px-2 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1.5">
+              <span>👉</span> <span>EN ÇOK KİM?</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Online Self Rename Bar -->
+        <div id="onlineSelfBar" class="hidden glass rounded-2xl p-4 flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1">
+            <span class="text-xs font-bold text-slate-400 whitespace-nowrap">İsmin:</span>
+            <input id="lobbySelfNameInput" type="text" maxlength="20" class="flex-1 sm:max-w-xs px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-indigo-500" />
+            <button onclick="updateOnlineSelfName()" class="btn-game px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">✏️ Değiştir</button>
+          </div>
+          <div class="text-xs text-slate-400">Aynı odadan çıkmadan 3 oyunu da arka arkaya oynayabilirsiniz!</div>
+        </div>
+
+        <!-- Local Add Player Bar -->
+        <div id="localAddPlayerBar" class="hidden glass rounded-2xl p-4">
+          <form onsubmit="addLocalPlayer(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="localPlayerNameInput" type="text" maxlength="20" placeholder="Oyuncu adı yazın (Örn: Berkay, Mert, Selin...)" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-fuchsia-500" />
+            <button type="submit" class="btn-game px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm whitespace-nowrap">
+              ➕ Oyuncu Ekle
+            </button>
+          </form>
+        </div>
+
+        <!-- Players List & Quick AI Pack -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 glass rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+              <h3 class="font-display font-bold text-base sm:text-lg text-white">👥 Oyuncular</h3>
+              <span id="lobbyPlayerCountBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">0 Oyuncu</span>
+            </div>
+            <div id="lobbyPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Quick Settings & AI Pack Box for Selected Game -->
+          <div class="lg:col-span-5 glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border border-purple-500/30">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 id="lobbySelectedGameTitle" class="font-display font-bold text-base sm:text-lg text-amber-300">🎭 Blöf Özeti</h3>
+                <button onclick="openSettingsModal()" class="text-xs font-bold text-indigo-300 hover:text-indigo-200 underline">⚙️ Detaylı Ayarlar</button>
+              </div>
+              <p id="lobbySelectedGameSummary" class="text-xs text-slate-300 leading-relaxed"></p>
+
+              <!-- AI Content Generator -->
+              <div class="bg-purple-950/35 border border-purple-500/35 rounded-xl p-3 space-y-2">
+                <div class="text-xs font-bold text-purple-200 flex items-center gap-1.5">
+                  <span>🤖</span> Yapay Zeka ile Özel Konu Üret
+                </div>
+                <div class="flex gap-2">
+                  <input id="lobbyAiThemeInput" type="text" maxlength="40" placeholder="Örn: Futbol, Ankara, Diziler..." class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-purple-400" />
+                  <button id="lobbyAiGenBtn" onclick="generateAiPack('lobbyAiThemeInput', 'lobbyAiGenBtn')" class="btn-game px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs whitespace-nowrap">
+                    ✨ Üret
+                  </button>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                  <span id="lobbyAiStatusText">Varsayılan Türkçe havuz aktif</span>
+                  <button onclick="resetDeckToDefault()" class="text-slate-300 hover:text-white underline">Sıfırla</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="startGameBtn" onclick="startSelectedGame()" class="btn-game w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-base shadow-lg shadow-emerald-600/30">
+              🚀 Oyunu Başlat
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: AKTİF OYUN ALANI (3 OYUN İÇİN DİNAMİK SAHNE)       -->
+    <!-- ========================================================= -->
+    <main id="viewGame" class="hidden flex-1 p-3 sm:p-5">
+      <div class="max-w-5xl mx-auto space-y-4">
+
+        <!-- Top Game Bar (Game Badge, Round Progress, Timer, Live Scoreboard Toggle) -->
+        <div class="glass rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+            <div class="flex items-center gap-2.5">
+              <span id="gameHeaderIcon" class="text-2xl">🎭</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="gameHeaderTitle" class="font-display font-black text-base sm:text-lg text-white leading-none">BLÖF</h2>
+                  <span id="gameRoundBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">Tur 1 / 5</span>
+                </div>
+                <div id="gamePhaseSubtitle" class="text-xs text-slate-400 mt-0.5">Aşama bilgisi</div>
+              </div>
+            </div>
+
+            <button onclick="returnToLobby()" class="btn-game sm:hidden px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
+              🏠 Lobi
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div id="timeoutBanner" class="hidden timeout-alert px-3 py-1.5 rounded-xl text-white font-black text-xs sm:text-sm whitespace-nowrap">
+              ⏰ SÜRE BİTTİ!
+            </div>
+            <div id="timerBox" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-1.5 text-center min-w-[78px]">
+              <div id="timerDisplay" class="font-mono text-xl font-black text-white leading-none">00:45</div>
+              <div id="timerLabel" class="text-[10px] text-slate-400 font-semibold mt-0.5">Süre</div>
+            </div>
+            <button onclick="returnToLobby()" class="hidden sm:inline-flex btn-game px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+              🏠 Oyun Değiştir
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini Live Score Strip -->
+        <div id="liveScoreStrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- Dynamic Game Stage -->
+        <div id="gameStage" class="glass rounded-3xl p-4 sm:p-7 border border-white/10 min-h-[380px] flex flex-col justify-between">
+          <!-- Rendered dynamically per game & phase -->
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ⚙️ 3 OYUNLU DETAYLI AYARLAR PENCERESİ               -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl w-full max-w-xl border border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-slate-900/60">
+        <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+          <span>⚙️</span> Parti Paketi — Oyun Ayarları
+        </h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <!-- Settings Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 p-3 bg-slate-900/40 border-b border-white/10">
+        <button onclick="switchSettingsTab('blof')" id="settingsTab_blof" class="py-2 rounded-xl text-xs font-extrabold transition">🎭 Blöf</button>
+        <button onclick="switchSettingsTab('emoji')" id="settingsTab_emoji" class="py-2 rounded-xl text-xs font-extrabold transition">😜 Emoji</button>
+        <button onclick="switchSettingsTab('encokkim')" id="settingsTab_encokkim" class="py-2 rounded-xl text-xs font-extrabold transition">👉 En Çok Kim?</button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[68vh] overflow-y-auto">
+        <!-- BLÖF SETTINGS -->
+        <div id="settingsPane_blof" class="space-y-3">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Tur Sayısı</label>
+              <input id="set_blof_rounds" type="number" min="1" max="15" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm" />
+            </div>
+            <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Yazma (sn)</label>
+              <input id="set_blof_write" type="number" min="15" max="180" step="5" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm" />
+            </div>
+            <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Oylama (sn)</label>
+              <input id="set_blof_vote" type="number" min="10" max="120" step="5" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm" />
+            </div>
+          </div>
+          <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Soru Kategorisi</label>
+            <select id="set_blof_cat" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm font-semibold">
+              <option value="Hepsi">🎲 Hepsi (Karışık)</option>
+              <option value="Garip Bilgiler">🤯 Garip Bilgiler</option>
+              <option value="Türkiye & Kültür">🇹🇷 Türkiye & Kültür</option>
+              <option value="Popüler Kültür">🎬 Popüler Kültür</option>
+              <option value="Yemek & Yaşam">🍔 Yemek & Yaşam</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- EMOJİ SETTINGS -->
+        <div id="settingsPane_emoji" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Tur Sayısı</label>
+              <input id="set_emoji_rounds" type="number" min="1" max="20" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm" />
+            </div>
+            <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Tahmin Süresi (sn)</label>
+              <input id="set_emoji_guess" type="number" min="15" max="180" step="5" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm" />
+            </div>
+          </div>
+          <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Emoji Kategorisi</label>
+            <select id="set_emoji_cat" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm font-semibold">
+              <option value="Hepsi">🎲 Hepsi (Karışık)</option>
+              <option value="Film & Dizi">🎬 Film & Dizi</option>
+              <option value="Deyim & Atasözü">📜 Deyim & Atasözü</option>
+              <option value="Şarkı & Müzik">🎵 Şarkı & Müzik</option>
+              <option value="Ülke & Şehir">🌍 Ülke & Şehir</option>
+              <option value="Yemek & Nesne">🍔 Yemek & Nesne</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-3 bg-slate-900/75 border border-slate-700 rounded-xl p-3 cursor-pointer">
+            <input id="set_emoji_autohint" type="checkbox" class="w-5 h-5 accent-emerald-500" />
+            <div>
+              <div class="text-xs font-bold text-white">Harf Çizgileri Göster</div>
+              <div class="text-[11px] text-slate-400">Kelime uzunluğunu gösteren alt çizgi ipucu açık olsun.</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- EN ÇOK KİM SETTINGS -->
+        <div id="settingsPane_encokkim" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Tur Sayısı</label>
+              <input id="set_eck_rounds" type="number" min="1" max="20" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm" />
+            </div>
+            <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Oylama Süresi (sn)</label>
+              <input id="set_eck_vote" type="number" min="10" max="120" step="5" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono font-bold text-sm" />
+            </div>
+          </div>
+          <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Soru Kategorisi</label>
+            <select id="set_eck_cat" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm font-semibold">
+              <option value="Hepsi">🎲 Hepsi (Karışık)</option>
+              <option value="Günlük & Komik">😂 Günlük & Komik</option>
+              <option value="Kaos & İtiraf">🔥 Kaos & İtiraf</option>
+              <option value="Aşk & İlişki">💘 Aşk & İlişki</option>
+              <option value="Okul & İş">🎓 Okul & İş</option>
+            </select>
+          </div>
+          <div class="bg-slate-900/75 border border-slate-700 rounded-xl p-3">
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">📱 Tek Ekran Oylama Stili</label>
+            <select id="set_eck_localmode" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm font-semibold">
+              <option value="point">👉 3-2-1 Parmakla Göster! (Hızlı Parti Modu)</option>
+              <option value="secret">🔐 Gizli Oy (Telefonu Sırayla Devret)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-3 bg-slate-900/75 border border-slate-700 rounded-xl p-3 cursor-pointer">
+            <input id="set_eck_voters" type="checkbox" class="w-5 h-5 accent-pink-500" />
+            <div>
+              <div class="text-xs font-bold text-white">Kimin Kime Oy Verdiğini İfşa Et</div>
+              <div class="text-[11px] text-slate-400">Sonuç ekranında oy verenlerin isimleri görünsün.</div>
+            </div>
+          </label>
+        </div>
+
+        <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2">
+          ⏰ Süre dolduğunda sıra otomatik kesilmez; ekranda yanıp sönen <strong>SÜRE BİTTİ!</strong> uyarısı çıkar, istediğiniz an ilerleyebilirsiniz.
+        </p>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-white/10 bg-slate-900/60 flex justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="btn-game px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">İptal</button>
+        <button onclick="saveSettings()" class="btn-game px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: ÇIKIŞ ONAYI (window.confirm yerine)                -->
+  <!-- ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[80] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-sm border border-white/15 p-5 text-center shadow-2xl">
+      <div class="text-3xl mb-2">🚪</div>
+      <h3 class="font-display text-lg font-bold text-white mb-1">Ana Menüye Dön?</h3>
+      <p class="text-xs sm:text-sm text-slate-400 mb-5">Mevcut odadan/oyundan ayrılmak istediğine emin misin?</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeConfirmModal()" class="btn-game flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">Vazgeç</button>
+        <button id="confirmOkBtn" class="btn-game flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">Evet, Çık</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (3 GAMES + ONLINE SOCKET.IO + TEK EKRAN)-->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. BUILT-IN TURKISH CONTENT BANKS (FOR TEK EKRAN & OFFLINE SUPPORT)
+      // =========================================================================
+      const BLOF_BANK = [
+        { cat: 'Garip Bilgiler', q: 'Ahtapotların vücudunda tam kaç adet kalp bulunur?', a: '3 kalp', fakes: ['2 kalp', '5 kalp', '7 kalp'] },
+        { cat: 'Garip Bilgiler', q: 'Japonya\'da trenlerin ortalama yıllık gecikme süresi yaklaşık ne kadardır?', a: '18 saniye', fakes: ['2 dakika', '45 saniye', '4 dakika'] },
+        { cat: 'Garip Bilgiler', q: 'İskoçya\'nın resmi ulusal hayvanı hangisidir?', a: 'Tek boynuzlu at (Unicorn)', fakes: ['Kızıl geyik', 'Altın kartal', 'Kutup tilkisi'] },
+        { cat: 'Garip Bilgiler', q: 'Eski Mısır\'da firavunların sineklerden korunmak için kölelerin üzerine ne sürdürdüğü bilinir?', a: 'Bal', fakes: ['Zeytinyağı', 'Süt ve un', 'Nar suyu'] },
+        { cat: 'Garip Bilgiler', q: 'Dünya üzerinde en fazla saat dilimine sahip olan ülke hangisidir?', a: 'Fransa (12 saat dilimi)', fakes: ['Rusya', 'ABD', 'Çin'] },
+        { cat: 'Garip Bilgiler', q: 'Bal arıları diğer arılara yemek kaynağını nasıl tarif eder?', a: 'Sallanan sekiz dansı yaparak', fakes: ['Kanatlarını 3 kez çırparak', 'Koku baloncukları bırakarak', 'Vızıltıyı incelterek'] },
+        { cat: 'Türkiye & Kültür', q: 'İstanbul\'daki Kapalıçarşı\'nın içinde yaklaşık kaç sokak bulunur?', a: '60\'tan fazla sokak', fakes: ['12 sokak', '25 sokak', '150 sokak'] },
+        { cat: 'Türkiye & Kültür', q: 'Osmanlı\'da kahvenin yanında su verilmesinin asıl ince anlamı neydi?', a: 'Önce suyu içerse aç olduğunu belli etmek', fakes: ['Kahvenin sıcaklığını ölçmek', 'Sohbeti bitirmek', 'Masayı temizlemek'] },
+        { cat: 'Türkiye & Kültür', q: 'Karadeniz\'deki ıslık dili (kuş dili) özellikle hangi ilimizin Kuşköy beldesiyle ünlüdür?', a: 'Giresun', fakes: ['Rize', 'Artvin', 'Trabzon'] },
+        { cat: 'Türkiye & Kültür', q: 'Türkçede "kıyak" kelimesinin çok eski dönemlerdeki ilk anlamlarından biri neydi?', a: 'Acımasız / Sert bakan', fakes: ['Çok pahalı kumaş', 'Hızlı koşan at', 'Altın kesesi'] },
+        { cat: 'Popüler Kültür', q: 'İlk bilgisayar faresi (mouse) 1964 yılında hangi malzemeden yapılmıştı?', a: 'Ahşap', fakes: ['Bakır levha', 'Sert kauçuk', 'Cam elyafı'] },
+        { cat: 'Popüler Kültür', q: 'Nintendo şirketi 1889 yılında ilk kurulduğunda ne üretiyordu?', a: 'El yapımı oyun kartları', fakes: ['Ahşap saatler', 'Bisiklet zili', 'Porselen bebekler'] },
+        { cat: 'Popüler Kültür', q: 'YouTube\'a 2005 yılında yüklenen ilk video nerede çekilmişti?', a: 'Hayvanat bahçesinde', fakes: ['Bir garajda', 'Üniversite kantininde', 'Havaalanında'] },
+        { cat: 'Popüler Kültür', q: 'Lego kelimesi Danca "leg godt" ifadesinden gelir; bunun Türkçesi nedir?', a: 'İyi oyna', fakes: ['Üst üste koy', 'Renkli tuğla', 'Hayal kur'] },
+        { cat: 'Popüler Kültür', q: 'İlk SMS mesajı 1992 yılında gönderildiğinde içinde ne yazıyordu?', a: 'Merry Christmas', fakes: ['Hello World', 'Test 123', 'Nasılsın?'] },
+        { cat: 'Yemek & Yaşam', q: 'Ketçap 1830\'lu yıllarda Amerika\'da bir dönem ne olarak satılıyordu?', a: 'İlaç / Mide şurubu', fakes: ['Ayakkabı cilası', 'Duvar boyası', 'Saç kremi'] },
+        { cat: 'Yemek & Yaşam', q: 'Havuçlar 17. yüzyıldan önce dünyada en yaygın olarak hangi renkteydi?', a: 'Mor', fakes: ['Mavi', 'Siyah', 'Pembe'] },
+        { cat: 'Yemek & Yaşam', q: 'Dünyada marketlerden en çok çalınan yiyecek maddesi hangisidir?', a: 'Peynir', fakes: ['Çikolata', 'Kahve', 'Zeytinyağı'] },
+        { cat: 'Yemek & Yaşam', q: 'Astronotların uzay istasyonunda kullanmasının yasak olduğu klasik malzeme nedir?', a: 'Tane tuz ve karabiber', fakes: ['Domates sosu', 'Bal', 'Fıstık ezmesi'] },
+        { cat: 'Garip Bilgiler', q: 'Zürafaların dilleri güneş yanığından korunmak için hangi renktedir?', a: 'Mor-siyah', fakes: ['Parlak sarı', 'Bembeyaz', 'Açık yeşil'] },
+        { cat: 'Garip Bilgiler', q: 'Kutup ayılarının tüyleri saydamdır; derileri aslında hangi renktedir?', a: 'Siyah', fakes: ['Pembe', 'Koyu mavi', 'Kahverengi'] },
+        { cat: 'Garip Bilgiler', q: 'İsviçre\'de tek başına beslenmesi yasak olan sosyal evcil hayvan hangisidir?', a: 'Gine domuzu (Kobay)', fakes: ['Muhabbet kuşu', 'Japon balığı', 'Hamster'] }
+      ];
+
+      const EMOJI_BANK = [
+        { cat: 'Film & Dizi', emojis: '🦁👑🌅', answer: 'Aslan Kral', alts: ['The Lion King'] },
+        { cat: 'Film & Dizi', emojis: '🚢🧊💔🎻', answer: 'Titanik', alts: ['Titanic'] },
+        { cat: 'Film & Dizi', emojis: '🕷️🧑🕸️🏙️', answer: 'Örümcek Adam', alts: ['Spiderman', 'Spider Man'] },
+        { cat: 'Film & Dizi', emojis: '🧙‍♂️💍🌋👁️', answer: 'Yüzüklerin Efendisi', alts: ['Lord of the Rings'] },
+        { cat: 'Film & Dizi', emojis: '⚡👓🦉🏰🪄', answer: 'Harry Potter', alts: [] },
+        { cat: 'Film & Dizi', emojis: '👨‍🔬🚐💎🧪🌵', answer: 'Breaking Bad', alts: [] },
+        { cat: 'Film & Dizi', emojis: '🦑🟢🔴💰🔫', answer: 'Squid Game', alts: ['Kalamar Oyunu'] },
+        { cat: 'Film & Dizi', emojis: '🏦🎭🔫🇪🇸', answer: 'La Casa De Papel', alts: [] },
+        { cat: 'Film & Dizi', emojis: '🏫🔔😂👨‍🏫📚', answer: 'Hababam Sınıfı', alts: ['Hababam'] },
+        { cat: 'Film & Dizi', emojis: '🐺🌉🕶️🔫🇹🇷', answer: 'Kurtlar Vadisi', alts: [] },
+        { cat: 'Film & Dizi', emojis: '🚗💨🔥👨‍👩‍👧‍👦', answer: 'Hızlı ve Öfkeli', alts: ['Fast and Furious'] },
+        { cat: 'Film & Dizi', emojis: '🎈🏠👴👦🐕', answer: 'Yukarı Bak', alts: ['Up'] },
+        { cat: 'Film & Dizi', emojis: '🐠🔍🌊🐢', answer: 'Kayıp Balık Nemo', alts: ['Nemo'] },
+        { cat: 'Film & Dizi', emojis: '🐀👨‍🍳🍲🗼', answer: 'Ratatuy', alts: ['Ratatouille'] },
+        { cat: 'Film & Dizi', emojis: '❄️👸⛄🎵', answer: 'Karlar Ülkesi', alts: ['Frozen'] },
+        { cat: 'Film & Dizi', emojis: '🏴‍☠️⛵🧭💀🥃', answer: 'Karayip Korsanları', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '💧💧➡️🌊', answer: 'Damlaya damlaya göl olur', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🗣️🥈🤫🥇', answer: 'Söz gümüşse sükut altındır', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🌳🌱🌀', answer: 'Ağaç yaşken eğilir', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🔥💨❌', answer: 'Ateş olmayan yerden duman çıkmaz', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🐺🌫️❤️', answer: 'Kurt puslu havayı sever', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🍇👀🍇⚫', answer: 'Üzüm üzüme baka baka kararır', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🦶🛏️📏', answer: 'Ayağını yorganına göre uzat', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🌹❤️🌵', answer: 'Gülü seven dikenine katlanır', alts: [] },
+        { cat: 'Deyim & Atasözü', emojis: '🐕🌙🗣️', answer: 'İt ürür kervan yürür', alts: [] },
+        { cat: 'Şarkı & Müzik', emojis: '💋💋🎤🕺', answer: 'Şımarık', alts: ['Tarkan Şımarık'] },
+        { cat: 'Şarkı & Müzik', emojis: '🌹🥀🌧️🎵', answer: 'Gül Pembe', alts: ['Gülpembe'] },
+        { cat: 'Ülke & Şehir', emojis: '🗼🥐🍷🎨', answer: 'Paris', alts: ['Fransa'] },
+        { cat: 'Ülke & Şehir', emojis: '🍕🍝🏛️🛵', answer: 'İtalya', alts: ['Roma'] },
+        { cat: 'Ülke & Şehir', emojis: '🍣🗾🌸🚄', answer: 'Japonya', alts: ['Tokyo'] },
+        { cat: 'Ülke & Şehir', emojis: '🎈🪨🌅🇹🇷', answer: 'Kapadokya', alts: ['Nevşehir'] },
+        { cat: 'Ülke & Şehir', emojis: '🐪🔺🏜️👑', answer: 'Mısır', alts: ['Kahire'] },
+        { cat: 'Yemek & Nesne', emojis: '🥯🧀🍅☕', answer: 'Türk Kahvaltısı', alts: ['Kahvaltı'] },
+        { cat: 'Yemek & Nesne', emojis: '🍯🥜🥧🇹🇷', answer: 'Baklava', alts: [] },
+        { cat: 'Yemek & Nesne', emojis: '📱🔋⚡🔌', answer: 'Şarj Aleti', alts: ['Powerbank', 'Şarj'] }
+      ];
+
+      const ENCOKKIM_BANK = [
+        { cat: 'Günlük & Komik', text: 'En çok kim bir zombi kıyametinde ilk 5 dakikada elenir?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim "5 dakikaya çıkıyorum" deyip 1 saat sonra evden çıkar?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim yanlışlıkla patronuna veya hocasına "aşkım" diye mesaj atar?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim düğünde halay başı olup mendili kaptırmaz?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim navigasyon açıkken bile yolu karıştırıp başka ilçeye gider?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim markete sadece ekmek almaya girip 3 poşet abur cuburla çıkar?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim telefonu elindeyken "Telefonum nerede?!" diye panik yapar?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim korku filminde ekrana bakamayıp yastığın arkasına saklanır?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim restoranda garsona "afiyet olsun" deyip 3 gün bunu düşünür?' },
+        { cat: 'Günlük & Komik', text: 'En çok kim spor salonuna 1 yıllık yazılıp sadece 2 gün gider?' },
+        { cat: 'Kaos & İtiraf', text: 'En çok kim piyangodan büyük ikramiye kazansa 1 ayda hepsini bitirir?' },
+        { cat: 'Kaos & İtiraf', text: 'En çok kim "kimseye söyleme" denen sırrı 12 dakika içinde herkese yayar?' },
+        { cat: 'Kaos & İtiraf', text: 'En çok kim tartışmada haksız olduğunu anlasa bile sonuna kadar savunur?' },
+        { cat: 'Kaos & İtiraf', text: 'En çok kim sahte hesap açıp dedektiflik yapar?' },
+        { cat: 'Kaos & İtiraf', text: 'En çok kim "yemin ederim son el" deyip sabah ezanına kadar oyun oynar?' },
+        { cat: 'Kaos & İtiraf', text: 'En çok kim bir gün yanlışlıkla viral olup Türkiye gündemine oturur?' },
+        { cat: 'Kaos & İtiraf', text: 'En çok kim kafede yan masanın dedikodusunu dinlemek için kulaklığını çıkarır?' },
+        { cat: 'Aşk & İlişki', text: 'En çok kim eski sevgilisinin profilinde 2019\'daki fotoğrafı yanlışlıkla beğenir?' },
+        { cat: 'Aşk & İlişki', text: 'En çok kim flörtüne mesaj atmadan önce 4 arkadaşının onayını alır?' },
+        { cat: 'Aşk & İlişki', text: 'En çok kim sevgilisiyle kavga ettikten 5 dakika sonra "acıktım ne yiyelim" der?' },
+        { cat: 'Aşk & İlişki', text: 'En çok kim arkadaşlarına 10/10 ilişki tavsiyesi verip kendi ilişkisinde sıfır çeker?' },
+        { cat: 'Okul & İş', text: 'En çok kim sunum yaparken slaytı ilk kez o an görüyormuş gibi okur?' },
+        { cat: 'Okul & İş', text: 'En çok kim online toplantıda mikrofonu açık unutup rezil olur?' },
+        { cat: 'Okul & İş', text: 'En çok kim grup ödevinde sadece kapak yazı tipini değiştirip "ben yaptım" der?' },
+        { cat: 'Okul & İş', text: 'En çok kim sınavdan çıkıp "çok kötü geçti" dedikten sonra en yüksek notu alır?' }
+      ];
+
+      const AUTO_BLUFF_SUGGESTIONS = [
+        'Sadece salı günleri', 'Kraliyet fermanı yüzünden', 'Sarımsak sosu', '42 adet',
+        'Kuzey rüzgarları', 'Eski bir denizci geleneği', 'Altın kaplama', 'Tersine dönen saat'
+      ];
+
+      // =========================================================================
+      // 2. UTILITIES & SOUND ENGINE
+      // =========================================================================
+      function sanitizeKey(str) {
+        if (typeof str !== 'string') return '';
+        return str.replace(/[.#$\/\[\]<>]/g, '').trim();
+      }
+
+      function escapeHtml(str) {
+        if (typeof str !== 'string') return '';
+        return str
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function shuffleArray(arr) {
+        const c = [...arr];
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      function normalizeTR(str) {
+        if (typeof str !== 'string') return '';
+        return str
+          .toLocaleLowerCase('tr-TR')
+          .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i')
+          .replace(/İ/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
+          .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      function isEmojiMatch(guess, item) {
+        const ng = normalizeTR(guess);
+        if (!ng || ng.length < 2) return false;
+        const targets = [item.answer, ...(item.alts || [])].map(normalizeTR).filter(Boolean);
+        return targets.some(t => ng === t);
+      }
+
+      function buildMaskedHint(answer, revealLevel = 0) {
+        const chars = [...String(answer)];
+        const letterIndices = [];
+        chars.forEach((ch, idx) => {
+          if (/[a-zA-ZçÇğĞıİöÖşŞüÜ0-9]/.test(ch)) letterIndices.push(idx);
+        });
+        const revealed = new Set();
+        if (revealLevel >= 1) {
+          let prevSpace = true;
+          chars.forEach((ch, idx) => {
+            if (ch === ' ') prevSpace = true;
+            else { if (prevSpace) revealed.add(idx); prevSpace = false; }
+          });
+        }
+        if (revealLevel >= 2) {
+          letterIndices.forEach((idx, pos) => {
+            if (pos % 3 === 0 || pos === letterIndices.length - 1) revealed.add(idx);
+          });
+        }
+        return chars.map((ch, idx) => {
+          if (ch === ' ') return '   ';
+          if (!/[a-zA-ZçÇğĞıİöÖşŞüÜ0-9]/.test(ch)) return ch;
+          return revealed.has(idx) ? ch.toLocaleUpperCase('tr-TR') : '_';
+        }).join(' ');
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function getPersistentPlayerId() {
+        try {
+          let pid = sessionStorage.getItem('parti_pid');
+          if (!pid) {
+            pid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            sessionStorage.setItem('parti_pid', pid);
+          }
+          return pid;
+        } catch (e) {
+          return 'u_' + Math.random().toString(36).slice(2, 12);
+        }
+      }
+
+      function showToast(msg, type = 'info') {
+        const box = document.getElementById('toastContainer');
+        if (!box) return;
+        const styles = {
+          info: 'bg-slate-800/95 border-slate-600 text-slate-100',
+          success: 'bg-emerald-900/95 border-emerald-500 text-emerald-100',
+          warning: 'bg-amber-900/95 border-amber-500 text-amber-100',
+          error: 'bg-rose-900/95 border-rose-500 text-rose-100'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xl transition-all duration-300 translate-x-6 opacity-0 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-x-6', 'opacity-0'));
+        setTimeout(() => {
+          el.classList.add('translate-x-6', 'opacity-0');
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      // Web Audio Procedural SFX
+      let soundEnabled = true;
+      let audioCtx = null;
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          const now = audioCtx.currentTime;
+          const tone = (freq, dur, wave = 'triangle', startOffset = 0, vol = 0.13) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            g.gain.setValueAtTime(vol, now + startOffset);
+            g.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now + startOffset); osc.stop(now + startOffset + dur + 0.02);
+          };
+
+          if (type === 'click') tone(480, 0.06, 'sine', 0, 0.1);
+          else if (type === 'success') { tone(523, 0.15, 'triangle', 0); tone(659, 0.15, 'triangle', 0.08); tone(784, 0.22, 'triangle', 0.16); }
+          else if (type === 'reveal') { tone(440, 0.12, 'triangle', 0); tone(587, 0.14, 'triangle', 0.09); tone(880, 0.28, 'triangle', 0.18); }
+          else if (type === 'tick') tone(700, 0.08, 'square', 0, 0.07);
+          else if (type === 'timeout') { tone(880, 0.12, 'square', 0, 0.08); tone(660, 0.12, 'square', 0.15, 0.08); tone(880, 0.15, 'square', 0.3, 0.08); }
+          else if (type === 'victory') { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.11, 0.14)); }
+        } catch (e) {}
+      }
+
+      window.toggleSound = function () {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+        showToast(soundEnabled ? 'Sesler açıldı' : 'Sesler kapatıldı', 'info');
+      };
+
+      // =========================================================================
+      // 3. STATE & SOCKET.IO CONNECTION
+      // =========================================================================
+      let currentView = 'landing';
+      let mode = null; // 'online' | 'local'
+      let landingSelectedGame = 'blof';
+      let myPlayerId = getPersistentPlayerId();
+
+      let socket = null;
+      let socketReady = false;
+      let serverAiEnabled = false;
+      let serverClockOffsetMs = 0;
+
+      let state = createDefaultLocalState();
+      let settingsActiveTab = 'blof';
+
+      // Local-only pass & play transient states
+      let localPassReady = false;
+      let localActivePlayerIdx = 0;
+      let localCountdownVal = 0;
+      let localCountdownTimer = null;
+
+      let timerInterval = null;
+      let timeoutBeepKey = null;
+      let confettiAnimId = null;
+
+      function createDefaultLocalState() {
+        return {
+          code: null,
+          status: 'lobby', // 'lobby' | 'playing' | 'ended'
+          selectedGame: landingSelectedGame || 'blof',
+          hostId: 'loc_1',
+          players: [
+            { id: 'loc_1', name: 'Berkay', connected: true },
+            { id: 'loc_2', name: 'Mert', connected: true },
+            { id: 'loc_3', name: 'Selin', connected: true },
+            { id: 'loc_4', name: 'Ece', connected: true }
+          ],
+          settings: {
+            blof: { rounds: 5, writeDuration: 45, voteDuration: 30, category: 'Hepsi' },
+            emoji: { rounds: 8, guessDuration: 45, category: 'Hepsi', autoHint: true },
+            encokkim: { rounds: 8, voteDuration: 25, category: 'Hepsi', showVoters: true, localStyle: 'point' }
+          },
+          customDecks: { blof: null, emoji: null, encokkim: null },
+          deckLabels: {
+            blof: '📚 Kategori: Hepsi',
+            emoji: '📚 Kategori: Hepsi',
+            encokkim: '📚 Kategori: Hepsi'
+          },
+          game: null
+        };
+      }
+
+      function initRenderSocket() {
+        const noteEl = document.getElementById('serverStatusNote');
+        if (!window.location.protocol.startsWith('http')) {
+          if (noteEl) noteEl.textContent = 'ℹ️ Canlı Online odalar Render sunucusunda otomatik açılır (Tek Ekran modu şu an tam çalışır).';
+          return;
+        }
+        fetch('/api/health')
+          .then(r => r.ok ? r.json() : Promise.reject())
+          .then(info => {
+            serverAiEnabled = Boolean(info.aiEnabled);
+            const script = document.createElement('script');
+            script.src = '/socket.io/socket.io.js';
+            script.onload = () => {
+              if (typeof window.io !== 'function') return;
+              socket = window.io({ reconnectionAttempts: 10 });
+              socket.on('connect', () => {
+                socketReady = true;
+                if (noteEl) {
+                  noteEl.innerHTML = `<span class="text-emerald-400 font-semibold">🟢 Render Online Sunucu Bağlı</span>${serverAiEnabled ? ' • <span class="text-purple-300">🤖 AI Aktif</span>' : ''}`;
+                }
+                if (mode === 'online' && state.code) {
+                  const me = state.players.find(p => p.id === myPlayerId);
+                  socket.emit('room:join', { roomCode: state.code, playerName: me ? me.name : 'Oyuncu', playerId: myPlayerId });
+                }
+              });
+              socket.on('disconnect', () => {
+                socketReady = false;
+                if (noteEl) noteEl.innerHTML = '<span class="text-amber-400 font-semibold">🟡 Bağlantı yenileniyor...</span>';
+              });
+              socket.on('room:state', (serverState) => {
+                if (mode !== 'online') return;
+                if (serverState.serverNow) serverClockOffsetMs = serverState.serverNow - Date.now();
+                const prevPhase = state.game?.phase;
+                const prevStatus = state.status;
+                state = {
+                  ...serverState,
+                  customDecks: state.customDecks,
+                  settings: {
+                    ...serverState.settings,
+                    encokkim: { ...serverState.settings.encokkim, localStyle: state.settings.encokkim.localStyle || 'point' }
+                  }
+                };
+                if (prevStatus !== 'ended' && state.status === 'ended') {
+                  playSound('victory');
+                  startConfetti();
+                } else if (prevPhase !== state.game?.phase && state.game?.phase === 'reveal') {
+                  playSound('reveal');
+                }
+                syncViewFromState();
+              });
+            };
+            document.head.appendChild(script);
+          })
+          .catch(() => {
+            if (noteEl) noteEl.textContent = 'ℹ️ Online odalar Render sunucusuna yüklendiğinde otomatik bağlanır (Tek Ekran modu hazır).';
+          });
+      }
+
+      // =========================================================================
+      // 4. LANDING & NAVIGATION
+      // =========================================================================
+      window.selectLandingGame = function (gameType) {
+        playSound('click');
+        landingSelectedGame = gameType;
+        const styles = {
+          blof: 'border-amber-400 glow-blof',
+          emoji: 'border-emerald-400 glow-emoji',
+          encokkim: 'border-pink-400 glow-encokkim'
+        };
+        ['blof', 'emoji', 'encokkim'].forEach(g => {
+          const card = document.getElementById(`landingCard_${g}`);
+          const badge = document.getElementById(`landingBadge_${g}`);
+          card.classList.remove('border-amber-400', 'glow-blof', 'border-emerald-400', 'glow-emoji', 'border-pink-400', 'glow-encokkim', 'border-white/10');
+          if (g === gameType) {
+            styles[g].split(' ').forEach(cls => card.classList.add(cls));
+            badge.classList.remove('hidden');
+          } else {
+            card.classList.add('border-white/10');
+            badge.classList.add('hidden');
+          }
+        });
+      };
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.getElementById('viewLanding').classList.toggle('hidden', viewName !== 'landing');
+        document.getElementById('viewLobby').classList.toggle('hidden', viewName !== 'lobby');
+        document.getElementById('viewGame').classList.toggle('hidden', viewName !== 'game');
+        document.getElementById('leaveBtn').classList.toggle('hidden', viewName === 'landing');
+
+        const badge = document.getElementById('headerRoomBadge');
+        if (mode === 'online' && state.code && viewName !== 'landing') {
+          badge.classList.remove('hidden');
+          badge.classList.add('flex');
+          document.getElementById('headerRoomCode').textContent = state.code;
+        } else {
+          badge.classList.add('hidden');
+          badge.classList.remove('flex');
+        }
+      }
+
+      function syncViewFromState() {
+        if (state.status === 'lobby') {
+          stopConfetti();
+          stopTimerLoop();
+          switchView('lobby');
+          renderLobby();
+        } else {
+          switchView('game');
+          renderGame();
+          startTimerLoop();
+        }
+      }
+
+      window.handleLogoClick = function () {
+        if (currentView !== 'landing') window.confirmLeaveToHome();
+      };
+
+      window.confirmLeaveToHome = function () {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        document.getElementById('confirmOkBtn').onclick = () => {
+          window.closeConfirmModal();
+          leaveSession();
+        };
+      };
+
+      window.closeConfirmModal = function () {
+        document.getElementById('confirmModal').classList.add('hidden');
+      };
+
+      function leaveSession() {
+        if (mode === 'online' && socket && socketReady) socket.emit('room:leave');
+        mode = null;
+        stopTimerLoop();
+        stopConfetti();
+        if (localCountdownTimer) clearInterval(localCountdownTimer);
+        state = createDefaultLocalState();
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('room');
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+        switchView('landing');
+      }
+
+      // =========================================================================
+      // 5. ONLINE & LOCAL ENTRY
+      // =========================================================================
+      window.createOnlineRoom = function () {
+        playSound('click');
+        if (!socketReady || !socket) {
+          showToast('Online oda için Render sunucusunda açmalısın! Şu an Tek Ekran oynayabilirsin.', 'warning');
+          return;
+        }
+        const playerName = sanitizeKey(document.getElementById('onlinePlayerNameInput').value) || 'Kurucu';
+        socket.emit('room:create', { playerName, playerId: myPlayerId, selectedGame: landingSelectedGame }, (res) => {
+          if (!res || !res.ok) { showToast(res?.error || 'Oda kurulamadı!', 'error'); return; }
+          mode = 'online';
+          myPlayerId = res.playerId;
+          showToast(`Oda ${res.roomCode} kuruldu! Linki arkadaşlarına at.`, 'success');
+        });
+      };
+
+      window.joinOnlineRoom = function () {
+        playSound('click');
+        if (!socketReady || !socket) {
+          showToast('Online oda için Render sunucusunda açmalısın! Şu an Tek Ekran oynayabilirsin.', 'warning');
+          return;
+        }
+        const playerName = sanitizeKey(document.getElementById('onlinePlayerNameInput').value) || 'Oyuncu';
+        const roomCode = sanitizeKey(document.getElementById('joinRoomCodeInput').value).toUpperCase();
+        if (roomCode.length !== 4) { showToast('4 haneli geçerli bir oda kodu yaz!', 'warning'); return; }
+
+        socket.emit('room:join', { roomCode, playerName, playerId: myPlayerId }, (res) => {
+          if (!res || !res.ok) { showToast(res?.error || 'Odaya girilemedi!', 'error'); return; }
+          mode = 'online';
+          myPlayerId = res.playerId;
+          showToast(`${res.roomCode} odasına katıldın!`, 'success');
+        });
+      };
+
+      window.startLocalLobby = function () {
+        playSound('click');
+        mode = 'local';
+        state = createDefaultLocalState();
+        state.selectedGame = landingSelectedGame;
+        syncViewFromState();
+      };
+
+      window.copyInviteLink = function () {
+        if (!state.code) return;
+        const url = `${window.location.origin}${window.location.pathname}?room=${state.code}`;
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Davet linki kopyalandı! (Oda: ${state.code})`, 'success');
+        } catch (e) {
+          showToast(`Oda Kodu: ${state.code}`, 'info');
+        }
+        document.body.removeChild(ta);
+      };
+
+      // =========================================================================
+      // 6. LOBBY RENDERING & ACTIONS
+      // =========================================================================
+      function renderLobby() {
+        const isOnline = mode === 'online';
+        const gType = state.selectedGame;
+
+        document.getElementById('lobbyModeBadge').textContent = isOnline ? '🌐 ONLINE LOBİ' : '📱 TEK EKRAN LOBİSİ';
+
+        const activeLabel = isOnline
+          ? (state.deckLabels?.[gType] || '📚 Varsayılan Paket')
+          : (state.customDecks[gType]?.label || `📚 Kategori: ${state.settings[gType].category}`);
+        document.getElementById('lobbyDeckBadge').textContent = activeLabel;
+        document.getElementById('lobbyAiStatusText').textContent = activeLabel;
+
+        // Share box & bars
+        const shareBox = document.getElementById('lobbyOnlineShareBox');
+        const selfBar = document.getElementById('onlineSelfBar');
+        const addBar = document.getElementById('localAddPlayerBar');
+        if (isOnline) {
+          shareBox.classList.remove('hidden'); shareBox.classList.add('flex');
+          document.getElementById('lobbyRoomCodeDisplay').textContent = state.code || '----';
+          selfBar.classList.remove('hidden'); selfBar.classList.add('flex');
+          const me = state.players.find(p => p.id === myPlayerId);
+          const inp = document.getElementById('lobbySelfNameInput');
+          if (me && document.activeElement !== inp) inp.value = me.name;
+          addBar.classList.add('hidden');
+        } else {
+          shareBox.classList.add('hidden'); shareBox.classList.remove('flex');
+          selfBar.classList.add('hidden'); selfBar.classList.remove('flex');
+          addBar.classList.remove('hidden');
+        }
+
+        // Game Switcher Buttons
+        const btnStyles = {
+          blof: { on: 'bg-amber-500/20 border-amber-400 text-amber-300 glow-blof', off: 'bg-slate-900/70 border-slate-700 text-slate-400 hover:text-white' },
+          emoji: { on: 'bg-emerald-500/20 border-emerald-400 text-emerald-300 glow-emoji', off: 'bg-slate-900/70 border-slate-700 text-slate-400 hover:text-white' },
+          encokkim: { on: 'bg-pink-500/20 border-pink-400 text-pink-300 glow-encokkim', off: 'bg-slate-900/70 border-slate-700 text-slate-400 hover:text-white' }
+        };
+        ['blof', 'emoji', 'encokkim'].forEach(gt => {
+          const btn = document.getElementById(`lobbyGameBtn_${gt}`);
+          btn.className = `btn-game py-3 px-2 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1.5 ${gt === gType ? btnStyles[gt].on : btnStyles[gt].off}`;
+        });
+
+        // Summary box
+        const titleEl = document.getElementById('lobbySelectedGameTitle');
+        const sumEl = document.getElementById('lobbySelectedGameSummary');
+        if (gType === 'blof') {
+          const s = state.settings.blof;
+          titleEl.className = 'font-display font-bold text-base sm:text-lg text-amber-300';
+          titleEl.textContent = '🎭 Blöf Ayar Özeti';
+          sumEl.innerHTML = `<strong>${s.rounds} Tur</strong> • Yazma: <strong>${s.writeDuration}sn</strong> • Oylama: <strong>${s.voteDuration}sn</strong>.<br>Doğru cevap <strong>+200</strong>, blöfüne düşürdüğün her kişi <strong>+100 puan</strong> kazandırır!`;
+        } else if (gType === 'emoji') {
+          const s = state.settings.emoji;
+          titleEl.className = 'font-display font-bold text-base sm:text-lg text-emerald-300';
+          titleEl.textContent = '😜 Emoji Ayar Özeti';
+          sumEl.innerHTML = `<strong>${s.rounds} Tur</strong> • Tahmin Süresi: <strong>${s.guessDuration}sn</strong>.<br>Emojileri en hızlı çözen <strong>+200</strong>, ikinci <strong>+150</strong>, diğerleri <strong>+100 puan</strong> alır!`;
+        } else {
+          const s = state.settings.encokkim;
+          titleEl.className = 'font-display font-bold text-base sm:text-lg text-pink-300';
+          titleEl.textContent = '👉 En Çok Kim? Özeti';
+          const modeTxt = !isOnline ? (s.localStyle === 'secret' ? ' • 🔐 Gizli Oy' : ' • 👉 3-2-1 Parmakla Göster') : '';
+          sumEl.innerHTML = `<strong>${s.rounds} Tur</strong> • Süre: <strong>${s.voteDuration}sn</strong>${modeTxt}.<br>En çok oyu alan kişi turun tacıyla ilan edilir!`;
+        }
+
+        // Players List
+        document.getElementById('lobbyPlayerCountBadge').textContent = `${state.players.length} Oyuncu`;
+        const listEl = document.getElementById('lobbyPlayersList');
+        if (!state.players.length) {
+          listEl.innerHTML = '<div class="col-span-2 text-center text-xs text-slate-500 py-6">Henüz oyuncu eklenmedi.</div>';
+        } else {
+          listEl.innerHTML = state.players.map((p, idx) => {
+            const isMe = isOnline && p.id === myPlayerId;
+            const isHost = isOnline && p.id === state.hostId;
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/85 border border-slate-700/80">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-xs font-black text-indigo-300">${idx + 1}</span>
+                  <div class="truncate">
+                    <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
+                    ${isHost ? '<span class="ml-1 text-xs" title="Oda Kurucusu">👑</span>' : ''}
+                    ${isMe ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold">SEN</span>' : ''}
+                    ${p.connected === false ? '<span class="ml-1 text-[10px] text-amber-400">(bağlanıyor)</span>' : ''}
+                  </div>
+                </div>
+                ${!isOnline ? `
+                  <button onclick="removeLocalPlayer('${escapeHtml(p.id)}')" class="btn-game px-2 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-xs font-bold">✕</button>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+
+        const startBtn = document.getElementById('startGameBtn');
+        const minPlayers = gType === 'emoji' && !isOnline ? 1 : 2;
+        startBtn.disabled = state.players.length < minPlayers;
+        startBtn.textContent = state.players.length < minPlayers
+          ? `⚠️ En az ${minPlayers} oyuncu gerekli`
+          : `🚀 ${gType === 'blof' ? 'Blöf' : gType === 'emoji' ? 'Emoji' : 'En Çok Kim?'} Başlat`;
+      }
+
+      window.switchLobbyGame = function (gameType) {
+        playSound('click');
+        if (mode === 'online' && socket) {
+          socket.emit('lobby:selectGame', { gameType });
+          return;
+        }
+        state.selectedGame = gameType;
+        renderLobby();
+      };
+
+      window.updateOnlineSelfName = function () {
+        if (mode !== 'online' || !socket) return;
+        const name = sanitizeKey(document.getElementById('lobbySelfNameInput').value);
+        if (!name) { showToast('Geçerli bir isim yaz!', 'warning'); return; }
+        socket.emit('lobby:updateName', { name });
+        showToast('İsmin güncellendi!', 'success');
+      };
+
+      window.addLocalPlayer = function (e) {
+        e.preventDefault();
+        playSound('click');
+        const inp = document.getElementById('localPlayerNameInput');
+        const name = sanitizeKey(inp.value);
+        if (!name) { showToast('Oyuncu adı yaz!', 'warning'); return; }
+        state.players.push({ id: 'loc_' + Date.now() + '_' + Math.floor(Math.random() * 999), name, connected: true });
+        inp.value = '';
+        renderLobby();
+      };
+
+      window.removeLocalPlayer = function (pid) {
+        playSound('click');
+        state.players = state.players.filter(p => p.id !== pid);
+        renderLobby();
+      };
+
+      // =========================================================================
+      // 7. SETTINGS MODAL & AI PACK GENERATOR
+      // =========================================================================
+      window.openSettingsModal = function () {
+        playSound('click');
+        document.getElementById('set_blof_rounds').value = state.settings.blof.rounds;
+        document.getElementById('set_blof_write').value = state.settings.blof.writeDuration;
+        document.getElementById('set_blof_vote').value = state.settings.blof.voteDuration;
+        document.getElementById('set_blof_cat').value = state.settings.blof.category;
+
+        document.getElementById('set_emoji_rounds').value = state.settings.emoji.rounds;
+        document.getElementById('set_emoji_guess').value = state.settings.emoji.guessDuration;
+        document.getElementById('set_emoji_cat').value = state.settings.emoji.category;
+        document.getElementById('set_emoji_autohint').checked = Boolean(state.settings.emoji.autoHint);
+
+        document.getElementById('set_eck_rounds').value = state.settings.encokkim.rounds;
+        document.getElementById('set_eck_vote').value = state.settings.encokkim.voteDuration;
+        document.getElementById('set_eck_cat').value = state.settings.encokkim.category;
+        document.getElementById('set_eck_localmode').value = state.settings.encokkim.localStyle || 'point';
+        document.getElementById('set_eck_voters').checked = Boolean(state.settings.encokkim.showVoters);
+
+        window.switchSettingsTab(state.selectedGame || 'blof');
+        document.getElementById('settingsModal').classList.remove('hidden');
+      };
+
+      window.closeSettingsModal = function () {
+        document.getElementById('settingsModal').classList.add('hidden');
+      };
+
+      window.switchSettingsTab = function (tab) {
+        settingsActiveTab = tab;
+        ['blof', 'emoji', 'encokkim'].forEach(t => {
+          document.getElementById(`settingsPane_${t}`).classList.toggle('hidden', t !== tab);
+          const btn = document.getElementById(`settingsTab_${t}`);
+          if (t === tab) {
+            btn.className = 'py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow';
+          } else {
+            btn.className = 'py-2 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-400 hover:text-white';
+          }
+        });
+      };
+
+      window.saveSettings = function () {
+        playSound('click');
+        const nextSettings = {
+          blof: {
+            rounds: Math.min(15, Math.max(1, parseInt(document.getElementById('set_blof_rounds').value, 10) || 5)),
+            writeDuration: Math.min(180, Math.max(15, parseInt(document.getElementById('set_blof_write').value, 10) || 45)),
+            voteDuration: Math.min(120, Math.max(10, parseInt(document.getElementById('set_blof_vote').value, 10) || 30)),
+            category: document.getElementById('set_blof_cat').value
+          },
+          emoji: {
+            rounds: Math.min(20, Math.max(1, parseInt(document.getElementById('set_emoji_rounds').value, 10) || 8)),
+            guessDuration: Math.min(180, Math.max(15, parseInt(document.getElementById('set_emoji_guess').value, 10) || 45)),
+            category: document.getElementById('set_emoji_cat').value,
+            autoHint: document.getElementById('set_emoji_autohint').checked
+          },
+          encokkim: {
+            rounds: Math.min(20, Math.max(1, parseInt(document.getElementById('set_eck_rounds').value, 10) || 8)),
+            voteDuration: Math.min(120, Math.max(10, parseInt(document.getElementById('set_eck_vote').value, 10) || 25)),
+            category: document.getElementById('set_eck_cat').value,
+            localStyle: document.getElementById('set_eck_localmode').value,
+            showVoters: document.getElementById('set_eck_voters').checked
+          }
+        };
+
+        state.settings = nextSettings;
+        if (mode === 'online' && socket) {
+          socket.emit('room:updateSettings', { settings: nextSettings });
+        } else {
+          if (currentView === 'lobby') renderLobby();
+        }
+        window.closeSettingsModal();
+        showToast('Ayarlar kaydedildi!', 'success');
+      };
+
+      window.resetDeckToDefault = function () {
+        playSound('click');
+        const gType = state.selectedGame;
+        state.customDecks[gType] = null;
+        if (mode === 'online' && socket) {
+          socket.emit('room:setCustomDeck', { gameType: gType, label: null, items: null });
+        } else {
+          renderLobby();
+        }
+        showToast('Varsayılan Türkçe havuza dönüldü.', 'info');
+      };
+
+      window.generateAiPack = async function (inputId, btnId) {
+        const inp = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        const theme = (inp?.value || '').trim();
+        const gType = state.selectedGame;
+        if (!theme) { showToast('Lütfen bir konu yaz (Örn: Futbol, Tarih, Okul...)', 'warning'); return; }
+
+        const orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '⏳...';
+
+        try {
+          let generated = null;
+          const count = state.settings[gType]?.rounds || 8;
+
+          if (socketReady || serverAiEnabled || window.location.protocol.startsWith('http')) {
+            try {
+              const resp = await fetch('/api/ai-generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gameType: gType, theme, count })
+              });
+              if (resp.ok) {
+                const data = await resp.json();
+                if (Array.isArray(data.items) && data.items.length >= 2) {
+                  generated = { label: data.label || `🤖 AI: ${theme}`, items: data.items };
+                } else if (data.error === 'NO_API_KEY') {
+                  showToast('Render\'da GEMINI_API_KEY tanımlı değil!', 'warning');
+                }
+              }
+            } catch (e) {}
+          }
+
+          if (!generated) {
+            generated = await generatePackViaDirectGemini(gType, theme, count);
+          }
+
+          if (!generated) {
+            showToast('AI içerik üretemedi. Render ortam değişkeninde GEMINI_API_KEY olduğundan emin ol!', 'error');
+            return;
+          }
+
+          state.customDecks[gType] = generated;
+          if (mode === 'online' && socket) {
+            socket.emit('room:setCustomDeck', { gameType: gType, label: generated.label, items: generated.items });
+          } else {
+            renderLobby();
+          }
+          showToast(`"${theme}" temalı ${generated.items.length} yeni içerik hazırlandı!`, 'success');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
+      };
+
+      async function generatePackViaDirectGemini(gameType, theme, count) {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        let prompt = '';
+        let schema = null;
+        if (gameType === 'blof') {
+          prompt = `Türkçe Blöf parti oyunu için "${theme}" temasında ${count} adet ilginç gerçek bilgi sorusu üret. Her biri q (soru), a (kısa gerçek cevap), fakes (3 sahte cevap) içersin.`;
+          schema = { type: 'OBJECT', properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { q: { type: 'STRING' }, a: { type: 'STRING' }, fakes: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['q', 'a', 'fakes'] } } }, required: ['items'] };
+        } else if (gameType === 'emoji') {
+          prompt = `Türkçe Emoji Bilmece oyunu için "${theme}" temasında ${count} adet bilmece üret. Her biri emojis (3-5 emoji), answer (net Türkçe cevap), alts (alternatif yazılışlar) içersin.`;
+          schema = { type: 'OBJECT', properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { emojis: { type: 'STRING' }, answer: { type: 'STRING' }, alts: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['emojis', 'answer'] } } }, required: ['items'] };
+        } else {
+          prompt = `Türkçe "En Çok Kim?" parti oyunu için "${theme}" temasında ${count} adet çok komik soru üret. Her biri "En çok kim ..." diye başlasın (text).`;
+          schema = { type: 'OBJECT', properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { text: { type: 'STRING' } }, required: ['text'] } } }, required: ['items'] };
+        }
+
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', responseSchema: schema }
+            })
+          });
+          if (!res.ok) return null;
+          const json = await res.json();
+          const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!txt) return null;
+          const parsed = JSON.parse(txt);
+          const items = (parsed.items || []).map(x => ({ ...x, cat: `🤖 AI: ${theme}` }));
+          return items.length >= 2 ? { label: `🤖 AI: ${theme}`, items } : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // =========================================================================
+      // 8. GAME ENGINE (START & LOCAL STATE MACHINE)
+      // =========================================================================
+      window.startSelectedGame = function () {
+        playSound('click');
+        if (mode === 'online' && socket) {
+          socket.emit('game:start', {}, (res) => {
+            if (res && !res.ok) showToast(res.error || 'Oyun başlatılamadı!', 'error');
+          });
+          return;
+        }
+        startLocalGame();
+      };
+
+      function buildLocalDeck(gType) {
+        if (state.customDecks[gType]?.items?.length) {
+          return shuffleArray(state.customDecks[gType].items);
+        }
+        const cat = state.settings[gType].category;
+        const bank = gType === 'blof' ? BLOF_BANK : gType === 'emoji' ? EMOJI_BANK : ENCOKKIM_BANK;
+        const filtered = (cat && cat !== 'Hepsi') ? bank.filter(x => x.cat === cat) : bank;
+        return shuffleArray(filtered.length ? filtered : bank);
+      }
+
+      function startLocalGame() {
+        const gType = state.selectedGame;
+        const deck = buildLocalDeck(gType);
+        const totalRounds = Math.max(1, Math.min(state.settings[gType].rounds || 5, deck.length));
+        const scores = {};
+        state.players.forEach(p => { scores[p.id] = 0; });
+
+        state.status = 'playing';
+        state.game = {
+          type: gType,
+          roundIndex: 0,
+          totalRounds,
+          deck: deck.slice(0, totalRounds),
+          scores,
+          phase: 'init',
+          phaseStartedAt: Date.now()
+        };
+        initLocalRound();
+        syncViewFromState();
+      }
+
+      function initLocalRound() {
+        const g = state.game;
+        const item = g.deck[g.roundIndex];
+        g.phaseStartedAt = Date.now();
+        localPassReady = false;
+        localActivePlayerIdx = 0;
+        localCountdownVal = 0;
+        if (localCountdownTimer) { clearInterval(localCountdownTimer); localCountdownTimer = null; }
+
+        if (g.type === 'blof') {
+          g.phase = 'write';
+          g.item = item;
+          g.question = item.q;
+          g.category = item.cat;
+          g.bluffs = {};
+          g.options = [];
+          g.votes = {};
+          g.roundPoints = {};
+        } else if (g.type === 'emoji') {
+          g.phase = 'guess';
+          g.item = item;
+          g.emojis = item.emojis;
+          g.category = item.cat;
+          g.answer = item.answer;
+          g.hintLevel = 0;
+          g.activePlayerIdx = g.roundIndex % state.players.length;
+          g.solvedBy = null;
+        } else if (g.type === 'encokkim') {
+          g.phase = 'vote';
+          g.item = item;
+          g.prompt = item.text;
+          g.category = item.cat;
+          g.votes = {};
+          g.winners = [];
+        }
+      }
+
+      window.returnToLobby = function () {
+        playSound('click');
+        stopConfetti();
+        if (mode === 'online' && socket) {
+          socket.emit('game:returnToLobby');
+          return;
+        }
+        state.status = 'lobby';
+        state.game = null;
+        syncViewFromState();
+      };
+
+      // =========================================================================
+      // 9. UNIFIED GAME RENDERING
+      // =========================================================================
+      function renderGame() {
+        if (!state.game) return;
+        const g = state.game;
+
+        const meta = {
+          blof: { icon: '🎭', title: 'BLÖF', scoreSuffix: 'p' },
+          emoji: { icon: '😜', title: 'EMOJİ', scoreSuffix: 'p' },
+          encokkim: { icon: '👉', title: 'EN ÇOK KİM?', scoreSuffix: '👑' }
+        }[g.type];
+
+        document.getElementById('gameHeaderIcon').textContent = meta.icon;
+        document.getElementById('gameHeaderTitle').textContent = meta.title;
+        document.getElementById('gameRoundBadge').textContent = `Tur ${Math.min(g.roundIndex + 1, g.totalRounds)} / ${g.totalRounds}`;
+
+        // Live Score Strip
+        const sortedPlayers = [...state.players].sort((a, b) => (g.scores[b.id] || 0) - (g.scores[a.id] || 0));
+        document.getElementById('liveScoreStrip').innerHTML = sortedPlayers.map((p, idx) => {
+          const sc = g.scores[p.id] || 0;
+          const medal = idx === 0 && sc > 0 ? '🥇 ' : idx === 1 && sc > 0 ? '🥈 ' : idx === 2 && sc > 0 ? '🥉 ' : '';
+          return `
+            <div class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700/80 text-xs font-bold">
+              <span class="text-slate-200">${medal}${escapeHtml(p.name)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 font-mono">${sc}${meta.scoreSuffix}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Final Podium View
+        if (state.status === 'ended' || g.phase === 'ended') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'Oyun Tamamlandı!';
+          renderFinalPodium(sortedPlayers, meta);
+          updateTimerUI();
+          return;
+        }
+
+        if (g.type === 'blof') renderBlofStage();
+        else if (g.type === 'emoji') renderEmojiStage();
+        else if (g.type === 'encokkim') renderEnCokKimStage();
+
+        updateTimerUI();
+      }
+
+      // -----------------------------------------------------------------------
+      // 9A. 🎭 BLÖF STAGE (ONLINE & TEK EKRAN)
+      // -----------------------------------------------------------------------
+      function renderBlofStage() {
+        const g = state.game;
+        const stage = document.getElementById('gameStage');
+        const isOnline = mode === 'online';
+        const isHost = !isOnline || myPlayerId === state.hostId;
+
+        if (g.phase === 'write') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'Aşama 1: İnandırıcı bir blöf uydur!';
+
+          if (isOnline) {
+            const submitted = (g.submittedPlayerIds || []).includes(myPlayerId);
+            const totalConn = state.players.filter(p => p.connected !== false).length;
+            const subCount = (g.submittedPlayerIds || []).length;
+
+            stage.innerHTML = `
+              <div class="space-y-5 my-auto">
+                <div class="text-center">
+                  <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">${escapeHtml(g.category || 'Blöf')}</span>
+                  <h3 class="font-display text-2xl sm:text-3xl font-black text-white mt-3 leading-snug">${escapeHtml(g.question)}</h3>
+                </div>
+
+                ${submitted ? `
+                  <div class="max-w-md mx-auto bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-5 text-center space-y-2 anim-pop">
+                    <div class="text-3xl">✅</div>
+                    <div class="font-bold text-emerald-300">Blöfün gönderildi!</div>
+                    <div class="text-xs text-slate-300">Yazdığın: <strong class="text-white">"${escapeHtml(g.myBluff)}"</strong></div>
+                    <div class="text-xs text-slate-400 pt-1">Diğer oyuncular bekleniyor (${subCount} / ${totalConn})...</div>
+                  </div>
+                ` : `
+                  <form onsubmit="submitOnlineBluff(event)" class="max-w-lg mx-auto space-y-3">
+                    <input id="blofInput" type="text" maxlength="70" required placeholder="İnandırıcı bir sahte cevap yaz..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border-2 border-amber-500/40 text-white placeholder-slate-500 font-bold text-base focus:outline-none focus:border-amber-400" />
+                    <div class="flex gap-2">
+                      <button type="button" onclick="fillRandomBluffSuggestion()" class="btn-game px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm">🎲 Öneri</button>
+                      <button type="submit" class="btn-game flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-sm sm:text-base shadow-lg">🎭 Blöfü Gönder</button>
+                    </div>
+                  </form>
+                `}
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs text-slate-400">
+                  <span>Gönderenler: <strong class="text-white">${subCount} / ${totalConn}</strong></span>
+                  ${isHost ? `<button onclick="forceOnlineAdvance()" class="btn-game px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold">⏭️ Oylamaya Geç</button>` : ''}
+                </div>
+              </div>
+            `;
+          } else {
+            // Tek Ekran Blöf Yazma (Gizli Ekran Korumalı)
+            const activeP = state.players[localActivePlayerIdx];
+            stage.innerHTML = `
+              <div class="space-y-5 my-auto text-center">
+                <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">${escapeHtml(g.category || 'Blöf')}</span>
+                <h3 class="font-display text-2xl sm:text-3xl font-black text-white leading-snug">${escapeHtml(g.question)}</h3>
+
+                ${!localPassReady ? `
+                  <div class="max-w-md mx-auto bg-slate-900/90 border-2 border-amber-400/50 rounded-3xl p-6 space-y-4 anim-pop">
+                    <div class="text-4xl">📱</div>
+                    <div class="text-sm text-slate-300">Sıradaki oyuncu için telefonu devret:</div>
+                    <div class="font-display text-3xl font-black text-amber-300">${escapeHtml(activeP.name)}</div>
+                    <div class="text-xs text-slate-400">(${localActivePlayerIdx + 1} / ${state.players.length}) Diğerleri ekrana bakmasın!</div>
+                    <button onclick="setLocalPassReady(true)" class="btn-game w-full py-3 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">👁️ Hazırım, Blöfümü Yazayım</button>
+                  </div>
+                ` : `
+                  <form onsubmit="submitLocalBluff(event)" class="max-w-lg mx-auto space-y-3 anim-pop">
+                    <div class="text-sm font-bold text-amber-300">🎭 ${escapeHtml(activeP.name)}, sahte cevabını yaz:</div>
+                    <input id="blofInput" type="text" maxlength="70" required autofocus placeholder="İnandırıcı bir blöf uydur..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border-2 border-amber-500/40 text-white font-bold text-base focus:outline-none focus:border-amber-400" />
+                    <div class="flex gap-2">
+                      <button type="button" onclick="fillRandomBluffSuggestion()" class="btn-game px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">🎲 Öneri</button>
+                      <button type="submit" class="btn-game flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-sm">✅ Kaydet ve Gizle</button>
+                    </div>
+                  </form>
+                `}
+              </div>
+            `;
+          }
+        } else if (g.phase === 'vote') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'Aşama 2: Gerçek cevabı bul!';
+
+          if (isOnline) {
+            const myVote = g.myVote;
+            const totalConn = state.players.filter(p => p.connected !== false).length;
+            const voteCount = (g.votedPlayerIds || []).length;
+
+            stage.innerHTML = `
+              <div class="space-y-5 my-auto">
+                <div class="text-center">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">HANGİSİ GERÇEK CEVAP?</div>
+                  <h3 class="font-display text-xl sm:text-2xl font-black text-white">${escapeHtml(g.question)}</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                  ${g.options.map(opt => {
+                    const isSelected = myVote === opt.id;
+                    const disabled = opt.isOwn || Boolean(myVote);
+                    return `
+                      <button onclick="submitOnlineBlofVote('${escapeHtml(opt.id)}')" ${disabled ? 'disabled' : ''} class="btn-game p-4 rounded-2xl border-2 text-left transition ${isSelected ? 'bg-amber-500/25 border-amber-400 text-white' : opt.isOwn ? 'bg-slate-900/50 border-slate-800 text-slate-500' : 'bg-slate-900/90 border-slate-700 hover:border-amber-400 text-slate-100'}">
+                        <div class="font-bold text-sm sm:text-base">${escapeHtml(opt.text)}</div>
+                        ${opt.isOwn ? '<div class="text-[11px] text-amber-400/70 mt-1">🎭 Senin blöfün (oy veremezsin)</div>' : ''}
+                        ${isSelected ? '<div class="text-[11px] text-emerald-400 mt-1 font-bold">✅ Seçimin</div>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs text-slate-400">
+                  <span>Oy Verenler: <strong class="text-white">${voteCount} / ${totalConn}</strong></span>
+                  ${isHost ? `<button onclick="forceOnlineAdvance()" class="btn-game px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold">⏭️ Sonuçları Aç</button>` : ''}
+                </div>
+              </div>
+            `;
+          } else {
+            // Tek Ekran Oylama
+            const activeP = state.players[localActivePlayerIdx];
+            stage.innerHTML = `
+              <div class="space-y-5 my-auto text-center">
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-300">HANGİSİ GERÇEK CEVAP?</div>
+                <h3 class="font-display text-xl sm:text-2xl font-black text-white">${escapeHtml(g.question)}</h3>
+
+                ${!localPassReady ? `
+                  <div class="max-w-md mx-auto bg-slate-900/90 border-2 border-indigo-400/50 rounded-3xl p-6 space-y-4 anim-pop">
+                    <div class="text-4xl">🗳️</div>
+                    <div class="text-sm text-slate-300">Oy sırası:</div>
+                    <div class="font-display text-3xl font-black text-indigo-300">${escapeHtml(activeP.name)}</div>
+                    <button onclick="setLocalPassReady(true)" class="btn-game w-full py-3 rounded-xl bg-indigo-500 text-white font-black text-sm">👁️ Hazırım, Oy Vereyim</button>
+                  </div>
+                ` : `
+                  <div class="text-sm font-bold text-indigo-300">🗳️ ${escapeHtml(activeP.name)}, gerçeği seç:</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto anim-pop">
+                    ${g.options.map(opt => {
+                      const isOwn = opt.authorId === activeP.id;
+                      return `
+                        <button onclick="submitLocalBlofVote('${escapeHtml(opt.id)}')" ${isOwn ? 'disabled' : ''} class="btn-game p-4 rounded-2xl border-2 text-left ${isOwn ? 'bg-slate-900/40 border-slate-800 text-slate-500' : 'bg-slate-900/90 border-slate-700 hover:border-amber-400 text-white'}">
+                          <div class="font-bold text-sm sm:text-base">${escapeHtml(opt.text)}</div>
+                          ${isOwn ? '<div class="text-[11px] text-amber-400/70 mt-1">🎭 Senin blöfün</div>' : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }
+        } else if (g.phase === 'reveal') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'İfşa Zamanı! Kim kimi kandırdı?';
+          const getName = (id) => {
+            if (id === 'bot') return '🤖 Sistem Yemi';
+            return state.players.find(p => p.id === id)?.name || 'Oyuncu';
+          };
+
+          stage.innerHTML = `
+            <div class="space-y-5 my-auto anim-pop">
+              <div class="text-center">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">✅ GERÇEK CEVAP</div>
+                <div class="font-display text-2xl sm:text-4xl font-black text-emerald-300 mt-1">${escapeHtml(g.realAnswer || g.item?.a || '')}</div>
+                <div class="text-xs text-slate-400 mt-1">${escapeHtml(g.question)}</div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${g.options.map(opt => {
+                  const voters = isOnline
+                    ? (opt.voters || [])
+                    : Object.keys(g.votes || {}).filter(vid => g.votes[vid] === opt.id);
+                  const voterNames = voters.map(getName);
+                  const isReal = Boolean(opt.isReal);
+                  return `
+                    <div class="p-4 rounded-2xl border-2 ${isReal ? 'bg-emerald-950/50 border-emerald-400' : 'bg-slate-900/85 border-slate-700'}">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="font-bold text-sm sm:text-base text-white">${escapeHtml(opt.text)}</div>
+                        <span class="shrink-0 text-[11px] font-black px-2 py-0.5 rounded-lg ${isReal ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500/20 text-amber-300'}">
+                          ${isReal ? '✅ GERÇEK' : `🎭 ${escapeHtml(getName(opt.authorId))}`}
+                        </span>
+                      </div>
+                      <div class="mt-2.5 text-xs ${voterNames.length ? 'text-slate-200' : 'text-slate-500 italic'}">
+                        ${voterNames.length
+                          ? (isReal ? `🎉 Bilenler (+200p): <strong>${voterNames.map(escapeHtml).join(', ')}</strong>` : `😂 İnananlar (Yazara +${voterNames.length * 100}p): <strong>${voterNames.map(escapeHtml).join(', ')}</strong>`)
+                          : 'Kimse seçmedi'}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex justify-center pt-2">
+                ${isHost ? `
+                  <button onclick="${isOnline ? 'forceOnlineAdvance()' : 'advanceLocalRound()'}" class="btn-game px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-base shadow-lg">
+                    ${g.roundIndex + 1 >= g.totalRounds ? '🏆 Final Podyumuna Geç' : '➡️ Sonraki Tur'}
+                  </button>
+                ` : '<div class="text-xs text-slate-400">Oda kurucusu sonraki tura geçiyor...</div>'}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      window.fillRandomBluffSuggestion = function () {
+        playSound('click');
+        const inp = document.getElementById('blofInput');
+        if (inp) inp.value = AUTO_BLUFF_SUGGESTIONS[Math.floor(Math.random() * AUTO_BLUFF_SUGGESTIONS.length)];
+      };
+
+      window.setLocalPassReady = function (val) {
+        playSound('click');
+        localPassReady = val;
+        renderGame();
+      };
+
+      window.submitOnlineBluff = function (e) {
+        e.preventDefault();
+        playSound('click');
+        const text = (document.getElementById('blofInput')?.value || '').trim();
+        if (!text || !socket) return;
+        socket.emit('blof:submitBluff', { text }, (res) => {
+          if (res && !res.ok) showToast(res.error || 'Gönderilemedi!', 'warning');
+        });
+      };
+
+      window.submitLocalBluff = function (e) {
+        e.preventDefault();
+        playSound('click');
+        const g = state.game;
+        const text = sanitizeKey(document.getElementById('blofInput')?.value || '');
+        if (!text) return;
+        if (normalizeTR(text) === normalizeTR(g.item.a)) {
+          showToast('OHA! Gerçek cevabı yazdın! Başka bir sahte blöf uydur 😄', 'warning');
+          return;
+        }
+        const activeP = state.players[localActivePlayerIdx];
+        g.bluffs[activeP.id] = text;
+
+        if (localActivePlayerIdx + 1 < state.players.length) {
+          localActivePlayerIdx++;
+          localPassReady = false;
+        } else {
+          // Build vote options
+          const opts = [{ id: 'opt_real', text: g.item.a, authorId: null, isReal: true }];
+          const seen = new Set([normalizeTR(g.item.a)]);
+          state.players.forEach(p => {
+            const b = g.bluffs[p.id];
+            if (b && !seen.has(normalizeTR(b))) {
+              seen.add(normalizeTR(b));
+              opts.push({ id: `opt_${p.id}`, text: b, authorId: p.id, isReal: false });
+            }
+          });
+          const fakes = shuffleArray(g.item.fakes || ['Hiçbiri']);
+          let fi = 0;
+          while (opts.length < Math.max(3, state.players.length + 1) && fi < fakes.length) {
+            if (!seen.has(normalizeTR(fakes[fi]))) {
+              seen.add(normalizeTR(fakes[fi]));
+              opts.push({ id: `opt_bot_${fi}`, text: fakes[fi], authorId: 'bot', isReal: false });
+            }
+            fi++;
+          }
+          g.options = shuffleArray(opts);
+          g.phase = 'vote';
+          g.phaseStartedAt = Date.now();
+          localActivePlayerIdx = 0;
+          localPassReady = false;
+        }
+        renderGame();
+      };
+
+      window.submitOnlineBlofVote = function (optionId) {
+        playSound('click');
+        if (!socket) return;
+        socket.emit('blof:submitVote', { optionId }, (res) => {
+          if (res && !res.ok) showToast(res.error || 'Oy verilemedi!', 'warning');
+        });
+      };
+
+      window.submitLocalBlofVote = function (optionId) {
+        playSound('click');
+        const g = state.game;
+        const activeP = state.players[localActivePlayerIdx];
+        g.votes[activeP.id] = optionId;
+
+        if (localActivePlayerIdx + 1 < state.players.length) {
+          localActivePlayerIdx++;
+          localPassReady = false;
+        } else {
+          // Calculate points
+          for (const [vid, oid] of Object.entries(g.votes)) {
+            const chosen = g.options.find(o => o.id === oid);
+            if (!chosen) continue;
+            if (chosen.isReal) g.scores[vid] = (g.scores[vid] || 0) + 200;
+            else if (chosen.authorId && chosen.authorId !== 'bot' && chosen.authorId !== vid) {
+              g.scores[chosen.authorId] = (g.scores[chosen.authorId] || 0) + 100;
+            }
+          }
+          g.realAnswer = g.item.a;
+          g.phase = 'reveal';
+          g.phaseStartedAt = Date.now();
+          playSound('reveal');
+        }
+        renderGame();
+      };
+
+      // -----------------------------------------------------------------------
+      // 9B. 😜 EMOJİ STAGE (ONLINE & TEK EKRAN)
+      // -----------------------------------------------------------------------
+      function renderEmojiStage() {
+        const g = state.game;
+        const stage = document.getElementById('gameStage');
+        const isOnline = mode === 'online';
+        const isHost = !isOnline || myPlayerId === state.hostId;
+        const showMask = state.settings.emoji.autoHint;
+
+        if (g.phase === 'guess') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'Emojilerden gizli cevabı tahmin et!';
+          const masked = isOnline ? g.maskedHint : buildMaskedHint(g.answer, g.hintLevel);
+
+          if (isOnline) {
+            stage.innerHTML = `
+              <div class="space-y-5 my-auto">
+                <div class="text-center space-y-3">
+                  <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">${escapeHtml(g.category)}</span>
+                  <div class="text-5xl sm:text-7xl py-3 emoji-float tracking-widest select-none">${escapeHtml(g.emojis)}</div>
+                  ${showMask ? `<div class="font-mono text-base sm:text-xl font-black tracking-widest text-slate-300 bg-slate-900/70 inline-block px-4 py-2 rounded-xl border border-slate-700">${escapeHtml(masked)}</div>` : ''}
+                </div>
+
+                ${g.iSolved ? `
+                  <div class="max-w-md mx-auto bg-emerald-950/50 border border-emerald-400/60 rounded-2xl p-4 text-center anim-pop">
+                    <div class="text-2xl mb-1">🎉</div>
+                    <div class="font-bold text-emerald-300">DOĞRU BİLDİN!</div>
+                    <div class="text-sm text-white font-black mt-0.5">${escapeHtml(g.answer)}</div>
+                    <div class="text-xs text-slate-400 mt-1">Diğer oyuncular tahmin etmeye devam ediyor...</div>
+                  </div>
+                ` : `
+                  <form onsubmit="submitOnlineEmojiGuess(event)" class="max-w-lg mx-auto flex gap-2">
+                    <input id="emojiGuessInput" type="text" maxlength="60" required autofocus placeholder="Tahminini yaz ve Enter'a bas..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-900 border-2 border-emerald-500/40 text-white placeholder-slate-500 font-bold text-sm sm:text-base focus:outline-none focus:border-emerald-400" />
+                    <button type="submit" class="btn-game px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-sm">⚡ Gönder</button>
+                  </form>
+                `}
+
+                <!-- Live Feed of Attempts & Solvers -->
+                <div class="max-w-xl mx-auto flex flex-wrap items-center justify-center gap-1.5 min-h-[30px]">
+                  ${(g.recentGuesses || []).map(item => `
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${item.correct ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-200' : 'bg-slate-800/80 border border-slate-700 text-slate-400'}">
+                      ${escapeHtml(item.playerName)}: ${escapeHtml(item.text)}
+                    </span>
+                  `).join('')}
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs text-slate-400">
+                  <span>Bilenler: <strong class="text-emerald-300">${(g.solvedOrder || []).length} / ${state.players.length}</strong></span>
+                  <div class="flex gap-2">
+                    ${g.hintLevel < 2 ? `<button onclick="requestOnlineEmojiHint()" class="btn-game px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold">💡 Harf İpucu</button>` : ''}
+                    ${isHost ? `<button onclick="forceOnlineAdvance()" class="btn-game px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold">👀 Cevabı Aç</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            // Tek Ekran Emoji
+            const activeP = state.players[g.activePlayerIdx] || state.players[0];
+            stage.innerHTML = `
+              <div class="space-y-5 my-auto text-center">
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                  <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">${escapeHtml(g.category)}</span>
+                  <span class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-bold">🎯 Sıra: ${escapeHtml(activeP.name)}</span>
+                </div>
+
+                <div class="text-6xl sm:text-8xl py-3 emoji-float tracking-widest select-none">${escapeHtml(g.emojis)}</div>
+
+                ${showMask ? `<div class="font-mono text-base sm:text-xl font-black tracking-widest text-slate-200 bg-slate-900/75 inline-block px-4 py-2 rounded-xl border border-slate-700">${escapeHtml(masked)}</div>` : ''}
+
+                <form onsubmit="submitLocalEmojiGuess(event)" class="max-w-lg mx-auto flex gap-2">
+                  <input id="emojiGuessInput" type="text" maxlength="60" placeholder="Cevabı yaz veya aşağıdan hızlı işaretle..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-900 border-2 border-emerald-500/40 text-white placeholder-slate-500 font-bold text-sm focus:outline-none focus:border-emerald-400" />
+                  <button type="submit" class="btn-game px-5 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-black text-sm">Kontrol</button>
+                </form>
+
+                <!-- Quick Party Buttons for Tek Ekran -->
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+                  ${g.hintLevel < 2 ? `<button onclick="requestLocalEmojiHint()" class="btn-game px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-xs sm:text-sm">💡 Harf İpucu Aç</button>` : ''}
+                  <button onclick="markLocalEmojiSolved('${escapeHtml(activeP.id)}')" class="btn-game px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm">✅ ${escapeHtml(activeP.name)} Bildi (+150p)</button>
+                  <button onclick="revealLocalEmojiPass()" class="btn-game px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold text-xs sm:text-sm">👀 Cevabı Göster / Pas</button>
+                </div>
+              </div>
+            `;
+          }
+        } else if (g.phase === 'reveal') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'Tur Sonucu';
+          stage.innerHTML = `
+            <div class="space-y-5 my-auto text-center anim-pop">
+              <div class="text-5xl sm:text-7xl tracking-widest">${escapeHtml(g.emojis)}</div>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">CEVAP</div>
+                <div class="font-display text-3xl sm:text-5xl font-black text-white mt-1">${escapeHtml(g.answer)}</div>
+              </div>
+
+              ${isOnline ? `
+                <div class="max-w-md mx-auto bg-slate-900/80 border border-slate-700 rounded-2xl p-4 space-y-2">
+                  <div class="text-xs font-bold text-slate-400 uppercase">Hız Sıralaması</div>
+                  ${(g.solvedOrder || []).length ? g.solvedOrder.map((s, idx) => `
+                    <div class="flex items-center justify-between text-sm font-bold px-2 py-1 rounded-lg bg-slate-800/70">
+                      <span>${idx === 0 ? '⚡' : '✅'} ${escapeHtml(s.playerName)} <span class="text-xs text-slate-400">(${s.elapsedSec}sn)</span></span>
+                      <span class="text-emerald-400">+${s.points}p</span>
+                    </div>
+                  `).join('') : '<div class="text-xs text-slate-500 italic">Bu tur kimse bilemedi 😅</div>'}
+                </div>
+              ` : `
+                <div class="text-sm font-bold ${g.solvedBy ? 'text-emerald-300' : 'text-slate-400'}">
+                  ${g.solvedBy ? `🎉 ${escapeHtml(g.solvedBy)} bildi (+150 puan)!` : '😅 Pas geçildi — puan yazılmadı.'}
+                </div>
+              `}
+
+              ${isHost ? `
+                <button onclick="${isOnline ? 'forceOnlineAdvance()' : 'advanceLocalRound()'}" class="btn-game px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-base shadow-lg">
+                  ${g.roundIndex + 1 >= g.totalRounds ? '🏆 Final Podyumuna Geç' : '➡️ Sonraki Bilmece'}
+                </button>
+              ` : '<div class="text-xs text-slate-400">Kurucu sonraki tura geçiyor...</div>'}
+            </div>
+          `;
+        }
+      }
+
+      window.submitOnlineEmojiGuess = function (e) {
+        e.preventDefault();
+        const inp = document.getElementById('emojiGuessInput');
+        const text = (inp?.value || '').trim();
+        if (!text || !socket) return;
+        inp.value = '';
+        socket.emit('emoji:submitGuess', { text }, (res) => {
+          if (res?.correct) {
+            playSound('success');
+            showToast(`🎉 DOĞRU! +${res.points} puan kazandın!`, 'success');
+          } else {
+            playSound('click');
+          }
+        });
+      };
+
+      window.requestOnlineEmojiHint = function () {
+        playSound('click');
+        if (socket) socket.emit('emoji:requestHint');
+      };
+
+      window.submitLocalEmojiGuess = function (e) {
+        e.preventDefault();
+        const g = state.game;
+        const inp = document.getElementById('emojiGuessInput');
+        const text = (inp?.value || '').trim();
+        if (!text) return;
+        if (isEmojiMatch(text, g.item)) {
+          const activeP = state.players[g.activePlayerIdx] || state.players[0];
+          window.markLocalEmojiSolved(activeP.id);
+        } else {
+          playSound('click');
+          showToast('Olmadı, tekrar dene! ❌', 'warning');
+          inp.select();
+        }
+      };
+
+      window.requestLocalEmojiHint = function () {
+        playSound('click');
+        if (state.game.hintLevel < 2) {
+          state.game.hintLevel++;
+          renderGame();
+        }
+      };
+
+      window.markLocalEmojiSolved = function (playerId) {
+        playSound('success');
+        const g = state.game;
+        const p = state.players.find(x => x.id === playerId);
+        if (p) {
+          g.scores[p.id] = (g.scores[p.id] || 0) + 150;
+          g.solvedBy = p.name;
+        }
+        g.phase = 'reveal';
+        g.phaseStartedAt = Date.now();
+        renderGame();
+      };
+
+      window.revealLocalEmojiPass = function () {
+        playSound('reveal');
+        state.game.solvedBy = null;
+        state.game.phase = 'reveal';
+        state.game.phaseStartedAt = Date.now();
+        renderGame();
+      };
+
+      // -----------------------------------------------------------------------
+      // 9C. 👉 EN ÇOK KİM? STAGE (ONLINE & TEK EKRAN)
+      // -----------------------------------------------------------------------
+      function renderEnCokKimStage() {
+        const g = state.game;
+        const stage = document.getElementById('gameStage');
+        const isOnline = mode === 'online';
+        const isHost = !isOnline || myPlayerId === state.hostId;
+
+        if (g.phase === 'vote') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'Suçluyu seç!';
+
+          if (isOnline) {
+            const myVote = g.myVote;
+            const totalConn = state.players.filter(p => p.connected !== false).length;
+            const voteCount = (g.votedPlayerIds || []).length;
+
+            stage.innerHTML = `
+              <div class="space-y-6 my-auto text-center">
+                <div>
+                  <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-300 text-xs font-bold">${escapeHtml(g.category)}</span>
+                  <h3 class="font-display text-2xl sm:text-4xl font-black text-white mt-3 leading-tight">${escapeHtml(g.prompt)}</h3>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+                  ${state.players.map(p => {
+                    const selected = myVote === p.id;
+                    return `
+                      <button onclick="submitOnlineEnCokKimVote('${escapeHtml(p.id)}')" class="btn-game p-4 rounded-2xl border-2 font-display font-extrabold text-base transition ${selected ? 'bg-pink-500 text-white border-pink-200 glow-encokkim' : 'bg-slate-900/90 border-slate-700 hover:border-pink-400 text-slate-100'}">
+                        <div>${selected ? '👉 ' : ''}${escapeHtml(p.name)}</div>
+                        ${selected ? '<div class="text-[10px] font-sans font-bold opacity-90 mt-0.5">OYUN VERİLDİ</div>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs text-slate-400">
+                  <span>Oy Verenler: <strong class="text-white">${voteCount} / ${totalConn}</strong></span>
+                  ${isHost ? `<button onclick="forceOnlineAdvance()" class="btn-game px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-pink-300 font-bold">⏭️ Sonuçları Aç</button>` : ''}
+                </div>
+              </div>
+            `;
+          } else {
+            const style = state.settings.encokkim.localStyle || 'point';
+            if (style === 'point') {
+              // Hızlı 3-2-1 Parmakla Göster Modu
+              stage.innerHTML = `
+                <div class="space-y-6 my-auto text-center">
+                  <div>
+                    <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-300 text-xs font-bold">${escapeHtml(g.category)}</span>
+                    <h3 class="font-display text-2xl sm:text-4xl font-black text-white mt-3 leading-tight">${escapeHtml(g.prompt)}</h3>
+                  </div>
+
+                  ${localCountdownVal > 0 ? `
+                    <div class="py-6 anim-pop">
+                      <div class="font-display text-7xl sm:text-8xl font-black text-pink-400">${localCountdownVal}</div>
+                      <div class="text-sm font-bold text-slate-300 mt-2">Hazır olun... Parmakla göstermeye!</div>
+                    </div>
+                  ` : `
+                    <div class="space-y-4">
+                      <button onclick="startLocalPointCountdown()" class="btn-game px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white font-black text-sm sm:text-base shadow-lg">
+                        ⏱️ 3 - 2 - 1 Geri Sayım Başlat!
+                      </button>
+
+                      <div class="pt-3 border-t border-white/10">
+                        <div class="text-xs font-bold text-slate-400 mb-3">En çok parmak kimi gösterdi? Seç ve taçlandır 👑</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
+                          ${state.players.map(p => `
+                            <button onclick="crownLocalEnCokKim('${escapeHtml(p.id)}')" class="btn-game p-3.5 rounded-2xl bg-slate-900/90 hover:bg-pink-500/25 border-2 border-slate-700 hover:border-pink-400 text-white font-display font-bold text-sm sm:text-base">
+                              👑 ${escapeHtml(p.name)}
+                            </button>
+                          `).join('')}
+                        </div>
+                      </div>
+                    </div>
+                  `}
+                </div>
+              `;
+            } else {
+              // Gizli Oy (Telefonu Sırayla Devret)
+              const activeP = state.players[localActivePlayerIdx];
+              stage.innerHTML = `
+                <div class="space-y-5 my-auto text-center">
+                  <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-300 text-xs font-bold">${escapeHtml(g.category)}</span>
+                  <h3 class="font-display text-2xl sm:text-3xl font-black text-white leading-snug">${escapeHtml(g.prompt)}</h3>
+
+                  ${!localPassReady ? `
+                    <div class="max-w-md mx-auto bg-slate-900/90 border-2 border-pink-400/50 rounded-3xl p-6 space-y-4 anim-pop">
+                      <div class="text-4xl">🔐</div>
+                      <div class="text-sm text-slate-300">Gizli oy sırası:</div>
+                      <div class="font-display text-3xl font-black text-pink-300">${escapeHtml(activeP.name)}</div>
+                      <button onclick="setLocalPassReady(true)" class="btn-game w-full py-3 rounded-xl bg-pink-500 text-white font-black text-sm">👁️ Hazırım, Oylayayım</button>
+                    </div>
+                  ` : `
+                    <div class="text-sm font-bold text-pink-300">👉 ${escapeHtml(activeP.name)}, kimi seçiyorsun?</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto anim-pop">
+                      ${state.players.map(p => `
+                        <button onclick="submitLocalEnCokKimVote('${escapeHtml(p.id)}')" class="btn-game p-4 rounded-2xl bg-slate-900/90 hover:bg-pink-500/25 border-2 border-slate-700 hover:border-pink-400 text-white font-display font-bold text-base">
+                          ${escapeHtml(p.name)}
+                        </button>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              `;
+            }
+          }
+        } else if (g.phase === 'reveal') {
+          document.getElementById('gamePhaseSubtitle').textContent = 'Oylar Açıldı!';
+          const getName = (id) => state.players.find(p => p.id === id)?.name || 'Oyuncu';
+          const winnerNames = (g.winners || []).map(getName);
+
+          const results = isOnline
+            ? [...(g.voteResults || [])].sort((a, b) => b.count - a.count)
+            : state.players.map(p => ({
+                playerId: p.id,
+                count: Object.values(g.votes || {}).filter(t => t === p.id).length,
+                voters: state.settings.encokkim.showVoters ? Object.keys(g.votes || {}).filter(vid => g.votes[vid] === p.id) : []
+              })).sort((a, b) => b.count - a.count);
+
+          const totalVotes = results.reduce((acc, r) => acc + r.count, 0);
+
+          stage.innerHTML = `
+            <div class="space-y-5 my-auto text-center anim-pop">
+              <div class="text-xs text-slate-400">${escapeHtml(g.prompt)}</div>
+              <div class="inline-block px-6 py-4 rounded-3xl bg-gradient-to-br from-pink-600/30 to-fuchsia-600/20 border-2 border-pink-400 glow-encokkim">
+                <div class="text-xs font-black uppercase tracking-widest text-pink-300 mb-1">👑 BU TURUN SEÇİLENİ</div>
+                <div class="font-display text-3xl sm:text-5xl font-black text-white">
+                  ${winnerNames.length ? winnerNames.map(escapeHtml).join(' & ') : 'Oy Kullanılmadı'}
+                </div>
+              </div>
+
+              ${totalVotes > 0 ? `
+                <div class="max-w-xl mx-auto space-y-2.5 text-left">
+                  ${results.filter(r => r.count > 0).map(r => {
+                    const pct = Math.round((r.count / totalVotes) * 100);
+                    return `
+                      <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3">
+                        <div class="flex items-center justify-between text-sm font-bold mb-1.5">
+                          <span class="text-white">${escapeHtml(getName(r.playerId))}</span>
+                          <span class="text-pink-300 font-mono">${r.count} oy (%${pct})</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div class="h-full bg-gradient-to-r from-pink-500 to-fuchsia-500 rounded-full" style="width:${pct}%"></div>
+                        </div>
+                        ${(r.voters && r.voters.length) ? `<div class="text-[11px] text-slate-400 mt-1.5">Oy verenler: ${r.voters.map(v => escapeHtml(getName(v))).join(', ')}</div>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              ${isHost ? `
+                <button onclick="${isOnline ? 'forceOnlineAdvance()' : 'advanceLocalRound()'}" class="btn-game px-8 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white font-black text-base shadow-lg">
+                  ${g.roundIndex + 1 >= g.totalRounds ? '🏆 Final Ödüllerini Gör' : '➡️ Sonraki Soru'}
+                </button>
+              ` : '<div class="text-xs text-slate-400">Kurucu sonraki soruya geçiyor...</div>'}
+            </div>
+          `;
+        }
+      }
+
+      window.submitOnlineEnCokKimVote = function (targetPlayerId) {
+        playSound('click');
+        if (!socket) return;
+        socket.emit('encokkim:submitVote', { targetPlayerId }, () => {
+          showToast('Oyun kaydedildi!', 'success');
+        });
+      };
+
+      window.startLocalPointCountdown = function () {
+        if (localCountdownTimer) clearInterval(localCountdownTimer);
+        localCountdownVal = 3;
+        playSound('tick');
+        renderGame();
+        localCountdownTimer = setInterval(() => {
+          localCountdownVal--;
+          if (localCountdownVal > 0) {
+            playSound('tick');
+          } else {
+            clearInterval(localCountdownTimer);
+            localCountdownTimer = null;
+            playSound('reveal');
+            showToast('👉 ŞİMDİ PARMAKLA GÖSTERİN!', 'success');
+          }
+          renderGame();
+        }, 850);
+      };
+
+      window.crownLocalEnCokKim = function (playerId) {
+        playSound('reveal');
+        const g = state.game;
+        g.winners = [playerId];
+        g.scores[playerId] = (g.scores[playerId] || 0) + 1;
+        g.votes = {};
+        g.phase = 'reveal';
+        g.phaseStartedAt = Date.now();
+        renderGame();
+      };
+
+      window.submitLocalEnCokKimVote = function (targetId) {
+        playSound('click');
+        const g = state.game;
+        const activeP = state.players[localActivePlayerIdx];
+        g.votes[activeP.id] = targetId;
+
+        if (localActivePlayerIdx + 1 < state.players.length) {
+          localActivePlayerIdx++;
+          localPassReady = false;
+        } else {
+          const counts = {};
+          state.players.forEach(p => { counts[p.id] = 0; });
+          Object.values(g.votes).forEach(t => { if (counts[t] !== undefined) counts[t]++; });
+          const maxV = Math.max(0, ...Object.values(counts));
+          g.winners = maxV > 0 ? Object.keys(counts).filter(k => counts[k] === maxV) : [];
+          g.winners.forEach(w => { g.scores[w] = (g.scores[w] || 0) + 1; });
+          g.phase = 'reveal';
+          g.phaseStartedAt = Date.now();
+          playSound('reveal');
+        }
+        renderGame();
+      };
+
+      // -----------------------------------------------------------------------
+      // 9D. ROUND ADVANCEMENT & FINAL PODIUM
+      // -----------------------------------------------------------------------
+      window.forceOnlineAdvance = function () {
+        playSound('click');
+        if (socket) socket.emit('game:forceAdvance');
+      };
+
+      window.advanceLocalRound = function () {
+        playSound('click');
+        const g = state.game;
+        if (g.roundIndex + 1 >= g.totalRounds) {
+          state.status = 'ended';
+          g.phase = 'ended';
+          playSound('victory');
+          startConfetti();
+        } else {
+          g.roundIndex++;
+          initLocalRound();
+        }
+        renderGame();
+      };
+
+      function renderFinalPodium(sortedPlayers, meta) {
+        const stage = document.getElementById('gameStage');
+        const top = sortedPlayers[0];
+        const isOnline = mode === 'online';
+        const isHost = !isOnline || myPlayerId === state.hostId;
+        const isEck = state.game.type === 'encokkim';
+
+        stage.innerHTML = `
+          <div class="space-y-6 my-auto text-center anim-pop">
+            <div class="text-6xl">🏆</div>
+            <div>
+              <div class="text-xs font-black uppercase tracking-[0.25em] text-amber-300">
+                ${isEck ? 'GECENİN EN ÇOK SEÇİLENİ' : 'OYUN ŞAMPİYONU'}
+              </div>
+              <h3 class="font-display text-4xl sm:text-5xl font-black text-white mt-1">
+                ${top ? escapeHtml(top.name) : '-'}
+              </h3>
+              <div class="text-sm font-bold text-indigo-300 mt-1">
+                ${top ? `${state.game.scores[top.id] || 0} ${isEck ? 'Taç 👑' : 'Puan'}` : ''}
+              </div>
+            </div>
+
+            <div class="max-w-md mx-auto space-y-2 text-left">
+              ${sortedPlayers.map((p, idx) => `
+                <div class="flex items-center justify-between px-4 py-2.5 rounded-xl ${idx === 0 ? 'bg-amber-500/20 border border-amber-400' : 'bg-slate-900/80 border border-slate-700'}">
+                  <div class="font-bold text-sm text-white">
+                    <span class="mr-2">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</span>
+                    ${escapeHtml(p.name)}
+                  </div>
+                  <div class="font-mono font-black text-sm text-amber-300">${state.game.scores[p.id] || 0}${meta.scoreSuffix}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+              ${isHost ? `
+                <button onclick="startSelectedGame()" class="btn-game w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-sm">🔄 Aynı Oyunu Tekrar Oyna</button>
+                <button onclick="returnToLobby()" class="btn-game w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm">🎮 Başka Oyun Seç (Lobi)</button>
+              ` : '<div class="text-xs text-slate-400">Oda kurucusu yeni oyunu seçiyor...</div>'}
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 10. TIMER LOOP (FLASHING WARNING ONLY — NEVER AUTO-SKIPS)
+      // =========================================================================
+      function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimerUI, 250);
+        updateTimerUI();
+      }
+
+      function stopTimerLoop() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      }
+
+      function updateTimerUI() {
+        const disp = document.getElementById('timerDisplay');
+        const lbl = document.getElementById('timerLabel');
+        const banner = document.getElementById('timeoutBanner');
+        const g = state.game;
+
+        if (!g || state.status !== 'playing' || g.phase === 'reveal' || g.phase === 'ended') {
+          disp.textContent = '--:--';
+          disp.className = 'font-mono text-xl font-black text-slate-400 leading-none';
+          lbl.textContent = 'Bekleniyor';
+          banner.classList.add('hidden');
+          return;
+        }
+
+        let duration = 45;
+        let phaseLbl = 'Süre';
+        if (g.type === 'blof') {
+          duration = g.phase === 'write' ? state.settings.blof.writeDuration : state.settings.blof.voteDuration;
+          phaseLbl = g.phase === 'write' ? 'Blöf Süresi' : 'Oylama Süresi';
+        } else if (g.type === 'emoji') {
+          duration = state.settings.emoji.guessDuration;
+          phaseLbl = 'Tahmin Süresi';
+        } else if (g.type === 'encokkim') {
+          duration = state.settings.encokkim.voteDuration;
+          phaseLbl = 'Oylama Süresi';
+        }
+
+        lbl.textContent = phaseLbl;
+        const nowMs = mode === 'online' ? (Date.now() + serverClockOffsetMs) : Date.now();
+        const elapsed = Math.max(0, (nowMs - g.phaseStartedAt) / 1000);
+        const rem = Math.max(0, Math.ceil(duration - elapsed));
+
+        disp.textContent = formatTime(rem);
+        if (rem <= 0) {
+          disp.className = 'font-mono text-xl font-black text-rose-400 leading-none';
+          banner.classList.remove('hidden');
+          const key = `${g.phaseStartedAt}_${g.phase}`;
+          if (timeoutBeepKey !== key) {
+            timeoutBeepKey = key;
+            playSound('timeout');
+          }
+        } else if (rem <= 10) {
+          disp.className = 'font-mono text-xl font-black text-amber-400 leading-none';
+          banner.classList.add('hidden');
+        } else {
+          disp.className = 'font-mono text-xl font-black text-white leading-none';
+          banner.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 11. CONFETTI CELEBRATION
+      // =========================================================================
+      function startConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const palette = ['#f59e0b', '#ec4899', '#10b981', '#6366f1', '#ffffff'];
+        const parts = Array.from({ length: 120 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          w: 6 + Math.random() * 7,
+          h: 8 + Math.random() * 9,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: 2.5 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        }));
+
+        stopConfetti();
+        canvas.classList.remove('hidden');
+        const loop = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of parts) {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+            if (p.y > canvas.height + 20) { p.y = -20; p.x = Math.random() * canvas.width; }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          confettiAnimId = requestAnimationFrame(loop);
+        };
+        confettiAnimId = requestAnimationFrame(loop);
+      }
+
+      function stopConfetti() {
+        if (confettiAnimId) { cancelAnimationFrame(confettiAnimId); confettiAnimId = null; }
+        document.getElementById('confettiCanvas')?.classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 12. INIT ON LOAD
+      // =========================================================================
+      window.addEventListener('load', () => {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const invited = params.get('room');
+          if (invited) {
+            const clean = sanitizeKey(invited).toUpperCase().slice(0, 4);
+            const inp = document.getElementById('joinRoomCodeInput');
+            if (inp && clean) {
+              inp.value = clean;
+              showToast(`Oda ${clean} davet linki algılandı! İsmini yazıp Odaya Gir'e bas.`, 'info');
+            }
+          }
+        } catch (e) {}
+        initRenderSocket();
+      });
+    })();
+  </script>
+</body>
+</html>
